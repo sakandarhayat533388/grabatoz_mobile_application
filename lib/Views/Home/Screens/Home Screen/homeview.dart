@@ -694,10 +694,9 @@ class _HomeScreenViewState extends State<HomeScreenView> {
                   const SizedBox(height: 10),
                   GetBuilder<HomeSliderController>(
                     builder: (homeCtrl) {
-                      if (homeCtrl.isCateloading.value) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-
+                      // No circular loader here (owner request): the row
+                      // renders as soon as items arrive and stays empty
+                      // until then — images lazy-load into their tiles.
                       final List<CategorySliderItem> items =
                           homeCtrl.sliderItems.isNotEmpty
                               ? homeCtrl.sliderItems
@@ -774,25 +773,24 @@ class _HomeScreenViewState extends State<HomeScreenView> {
                                                     ),
                                                   ),
                                                 ),
+                                                // Lazy loading: a plain
+                                                // static tile until the
+                                                // image lands (no spinner,
+                                                // no shimmer), then it
+                                                // fades in.
                                                 placeholder: (context, url) =>
-                                                    SizedBox(
+                                                    Container(
                                                   height: 65,
                                                   width: 60,
-                                                  child: Shimmer.fromColors(
-                                                    baseColor:
-                                                        Colors.grey.shade300,
-                                                    highlightColor:
-                                                        Colors.grey.shade100,
-                                                    child: Container(
-                                                      decoration: BoxDecoration(
-                                                        color: Colors.grey,
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(6),
-                                                      ),
-                                                    ),
+                                                  decoration: BoxDecoration(
+                                                    color: kdefgreyColor,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            6),
                                                   ),
                                                 ),
+                                                fadeInDuration: const Duration(
+                                                    milliseconds: 250),
                                                 errorWidget:
                                                     (context, url, error) =>
                                                         Container(
