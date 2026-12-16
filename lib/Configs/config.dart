@@ -1,10 +1,10 @@
 class Configss {
   static String baseUrl = 'https://api.grabatoz.ae';
 
-  // Grab Assistant (website AI agent) chat page hosted on grabatoz.ae.
-  // The page embeds the same agent widget as the website, full-screen.
-  static String assistantChatPage =
-      'https://www.grabatoz.ae/app-assistant.html';
+  // Grab Assistant (same AI agent as the website) — native chat screen
+  // talks to the agent API directly.
+  static String assistantApiBase =
+      'https://wamarketing.techatooz.com/api/agent/ag_d5165e6949154fb5ea5c';
   static String assistantLogoUrl =
       'https://wamarketing.techatooz.com/api/agent/ag_d5165e6949154fb5ea5c/logo?v=3f882f233201';
 
