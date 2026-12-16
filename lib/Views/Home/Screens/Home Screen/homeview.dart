@@ -32,6 +32,7 @@ import 'package:graba2z/Controllers/country_controller.dart';
 import 'package:graba2z/Widgets/country_selector.dart';
 import 'package:graba2z/Controllers/theme_controller.dart';
 import 'package:graba2z/Widgets/theme_logo.dart';
+import 'package:graba2z/Views/Chat/grab_assistant_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeScreenView extends StatefulWidget {
@@ -530,6 +531,22 @@ class _HomeScreenViewState extends State<HomeScreenView> {
   Widget build(BuildContext context) {
     return Scaffold(
       drawer: buildCategoryDrawer(),
+      // Grab Assistant chat (same AI agent as the website).
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: Colors.white,
+        tooltip: 'chat_title'.tr,
+        onPressed: () => Get.to(() => const GrabAssistantScreen()),
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Image.network(
+            Configss.assistantLogoUrl,
+            errorBuilder: (context, error, stackTrace) => Icon(
+              Icons.chat_bubble_outline,
+              color: kPrimaryColor,
+            ),
+          ),
+        ),
+      ),
       appBar: CustomAppBar(
           // Show Drawer Menu
           showLeading: true,
