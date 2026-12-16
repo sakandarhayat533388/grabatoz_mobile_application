@@ -189,11 +189,13 @@ class _GrabAssistantScreenState extends State<GrabAssistantScreen> {
       final response = await http
           .post(
             Uri.parse('${Configss.assistantApiBase}/chat'),
-            headers: {'Content-Type': 'text/plain'},
+            // Plain app request: no Origin/Referer headers (the platform
+            // treats header-less requests as the native app and allows
+            // them; a fake Origin would be blocked again).
+            headers: {'Content-Type': 'application/json'},
             body: jsonEncode({
               'message': text,
               if (_session.isNotEmpty) 'session': _session,
-              'page': 'https://www.grabatoz.ae/ae-en',
             }),
           )
           .timeout(const Duration(seconds: 60));
