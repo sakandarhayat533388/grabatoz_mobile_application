@@ -7,6 +7,7 @@ import 'package:graba2z/Controllers/home_controller.dart';
 import 'package:graba2z/Controllers/language_controller.dart';
 import 'package:graba2z/Utils/appextensions.dart';
 import 'package:graba2z/Utils/image_helper.dart';
+import 'package:graba2z/Utils/product_link_opener.dart';
 import 'package:graba2z/Views/Home/Screens/Deals%20Screen/dealsview.dart';
 import 'package:graba2z/Views/Home/Screens/Search%20Screen/searchscreensecond.dart';
 import 'package:graba2z/Views/Home/Screens/banner%20redirect/bannerredirect.dart';
@@ -234,6 +235,7 @@ class _HomeScreenViewState extends State<HomeScreenView> {
 
       if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
         if (link.contains('/product-category/') ||
+            link.contains('/product/') ||
             link.contains('/offers/') ||
             link.contains('?brand=')) {
           _navigateInternalLink(link, item.name);
@@ -257,7 +259,10 @@ class _HomeScreenViewState extends State<HomeScreenView> {
     }
   }
 
-  void _navigateInternalLink(String link, String? fallbackTitle) {
+  Future<void> _navigateInternalLink(
+      String link, String? fallbackTitle) async {
+    // Product links open inside the app, not on the website (same as chat).
+    if (await openProductLinkInApp(link)) return;
     final uri = Uri.tryParse(link);
     final brand = uri?.queryParameters['brand'];
 

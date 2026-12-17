@@ -13,6 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:graba2z/Api/Services/apiservices.dart';
 import 'package:graba2z/Models/notification_models.dart';
+import 'package:graba2z/Utils/product_link_opener.dart';
 import 'package:graba2z/Views/Categories Folder/subcategories_view.dart';
 import 'package:graba2z/Views/Home/Screens/Cart/cart.dart';
 import 'package:graba2z/Views/Home/Screens/Deals Screen/dealsview.dart';
@@ -185,6 +186,8 @@ class PushDeepLink {
     if (trimmed.isEmpty) return;
     final uri = Uri.tryParse(trimmed);
     if (uri == null) return;
+    // A product link in a notification opens in the app, not the website.
+    if (await openProductLinkInApp(trimmed)) return;
     try {
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
