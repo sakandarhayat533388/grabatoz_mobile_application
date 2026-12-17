@@ -2428,9 +2428,42 @@ String _optionLabel(dynamic option, List<String> preferredKeys) {
 
   final String phoneNumber = '+971505033860';
 
+  String? _productSlug;
+
+  /// Public website link for this product, e.g.
+  /// https://www.grabatoz.ae/product/<slug> — used in WhatsApp/share text.
+  /// The detail widget does not carry the slug, so it is fetched once from
+  /// the product API and cached. Falls back to the website home page;
+  /// never returns the backend (api.grabatoz.ae) link.
+  Future<String> _productWebLink() async {
+    if (_productSlug == null || _productSlug!.isEmpty) {
+      try {
+        final response = await http
+            .get(Uri.parse(
+                '${Configss.baseUrl}/api/mobile/products/${widget.productId}'))
+            .timeout(const Duration(seconds: 10));
+        if (response.statusCode == 200) {
+          final decoded = json.decode(response.body);
+          final product = decoded is Map && decoded['data'] is Map
+              ? decoded['data']
+              : decoded;
+          if (product is Map) {
+            _productSlug = product['slug']?.toString();
+          }
+        }
+      } catch (e) {
+        log('Could not fetch product slug: $e');
+      }
+    }
+    final slug = _productSlug;
+    if (slug == null || slug.isEmpty) return Configss.websiteUrl;
+    return '${Configss.websiteUrl}/product/${Uri.encodeComponent(slug)}';
+  }
+
   Future<void> _launchWhatsApp() async {
+    final link = await _productWebLink();
     final message = Uri.encodeComponent(
-        "I'm interested in this product: ${widget.name}.\nHere is the link: ${Configss.baseUrl}");
+        "I'm interested in this product: ${widget.name}.\nHere is the link: $link");
     final Uri whatsappUrl =
         Uri.parse("https://wa.me/$phoneNumber?text=$message");
     try {
@@ -2460,9 +2493,9 @@ String _optionLabel(dynamic option, List<String> preferredKeys) {
     }
   }
 
-  void _shareProduct() {
+  Future<void> _shareProduct() async {
     final productName = widget.name;
-    final productLink = "${Configss.baseUrl}/product/${widget.productId}";
+    final productLink = await _productWebLink();
     final shareText = "Check out this product: $productName\n$productLink";
     Share.share(shareText);
   }

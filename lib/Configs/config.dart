@@ -1,6 +1,10 @@
 class Configss {
   static String baseUrl = 'https://api.grabatoz.ae';
 
+  // Public website (for customer-facing links like WhatsApp/share —
+  // never share baseUrl, that is the backend API domain).
+  static String websiteUrl = 'https://www.grabatoz.ae';
+
   // Grab Assistant (same AI agent as the website) — native chat screen
   // talks to the agent API directly.
   static String assistantApiBase =
