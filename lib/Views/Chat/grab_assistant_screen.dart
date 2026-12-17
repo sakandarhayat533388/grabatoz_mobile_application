@@ -9,14 +9,14 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../Configs/config.dart';
 import '../../Utils/appcolors.dart';
+import '../../Utils/product_link_opener.dart';
 
 /// Grab Assistant chat — native screen for the same AI agent as the website.
 ///
-/// Talks to the agent API directly (GET /config, POST /chat). The platform
-/// currently only allows approved website origins, so replies start working
-/// once the platform owner allows app access; until then the screen still
-/// opens with the agent's greeting/suggestions and shows a friendly
-/// unavailable message (with WhatsApp fallback) on send.
+/// Talks to the agent API directly (GET /config, POST /chat) with plain
+/// app requests (no Origin/Referer headers); the platform treats those as
+/// the native app and allows them. Product links in replies open the
+/// product inside the app; other links open externally.
 class GrabAssistantScreen extends StatefulWidget {
   const GrabAssistantScreen({super.key});
 
@@ -262,6 +262,9 @@ class _GrabAssistantScreenState extends State<GrabAssistantScreen> {
         !['https', 'http', 'tel', 'mailto'].contains(uri.scheme)) {
       return;
     }
+    // Product links open inside the app, not on the website. Anything
+    // else (or a product that fails to load) opens externally as before.
+    if (await openProductLinkInApp(value)) return;
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
