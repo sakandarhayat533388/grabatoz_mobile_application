@@ -509,7 +509,7 @@
 				);
 				MARKETING_VERSION = 1.0.0;
 				ONLY_ACTIVE_ARCH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = ae.grabatoz1.grabatoz1;
+				PRODUCT_BUNDLE_IDENTIFIER = ae.grabatoz.grabatoz;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -538,9 +538,9 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = ae.grabatoz1.grabatoz1.RunnerTests;
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = ae.grabatoz1.grabatoz1.RunnerTests.ios;
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]" = ae.grabatoz1.grabatoz1.RunnerTests.macos;
+				PRODUCT_BUNDLE_IDENTIFIER = ae.grabatoz.grabatoz.RunnerTests;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = ae.grabatoz.grabatoz.RunnerTests.ios;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]" = ae.grabatoz.grabatoz.RunnerTests.macos;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -563,9 +563,9 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = ae.grabatoz1.grabatoz1.RunnerTests;
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = ae.grabatoz1.grabatoz1.RunnerTests.ios;
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]" = ae.grabatoz1.grabatoz1.RunnerTests.macos;
+				PRODUCT_BUNDLE_IDENTIFIER = ae.grabatoz.grabatoz.RunnerTests;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = ae.grabatoz.grabatoz.RunnerTests.ios;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]" = ae.grabatoz.grabatoz.RunnerTests.macos;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
@@ -586,9 +586,9 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = ae.grabatoz1.grabatoz1.RunnerTests;
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = ae.grabatoz1.grabatoz1.RunnerTests.ios;
-				"PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]" = ae.grabatoz1.grabatoz1.RunnerTests.macos;
+				PRODUCT_BUNDLE_IDENTIFIER = ae.grabatoz.grabatoz.RunnerTests;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = ae.grabatoz.grabatoz.RunnerTests.ios;
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=macosx*]" = ae.grabatoz.grabatoz.RunnerTests.macos;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_VERSION = 5.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
@@ -739,7 +739,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = ae.grabatoz1.grabatoz1;
+				PRODUCT_BUNDLE_IDENTIFIER = ae.grabatoz.grabatoz;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -777,7 +777,7 @@
 				);
 				MARKETING_VERSION = 1.0.0;
 				ONLY_ACTIVE_ARCH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = ae.grabatoz1.grabatoz1;
+				PRODUCT_BUNDLE_IDENTIFIER = ae.grabatoz.grabatoz;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
