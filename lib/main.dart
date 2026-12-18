@@ -5,6 +5,7 @@ import 'package:graba2z/Controllers/language_controller.dart';
 import 'package:graba2z/Controllers/loyalty_controller.dart';
 import 'package:graba2z/Controllers/referral_controller.dart';
 import 'package:graba2z/Controllers/theme_controller.dart';
+import 'package:graba2z/Services/deep_link_service.dart';
 import 'package:graba2z/Services/push_notification_service.dart';
 import 'package:graba2z/Utils/app_translations.dart';
 import 'package:graba2z/Api/Services/apiservices.dart';
@@ -167,6 +168,10 @@ Future<void> main() async {
   // it before runApp left the app stuck on the white launch screen
   // until it was killed and relaunched (token then served from cache).
   unawaited(_initFcmPush());
+  // App Links: shared product links open in the app. Fire-and-forget;
+  // the cold-start link is opened by the splash screen after it
+  // navigates home.
+  unawaited(DeepLinkService.init());
   // Theme refresh — fire-and-forget after runApp; never blocks startup.
   try {
     unawaited(Get.find<AppThemeController>().refresh());

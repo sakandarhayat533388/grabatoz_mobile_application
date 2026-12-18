@@ -20,7 +20,12 @@ Future<bool> openProductLinkInApp(String url) async {
   if (uri == null) return false;
   final host = uri.host.toLowerCase();
   if (host != 'grabatoz.ae' && !host.endsWith('.grabatoz.ae')) return false;
-  final segments = uri.pathSegments;
+  var segments = uri.pathSegments;
+  // Website locale prefixes: /ae-en/product/<slug>, /ae-ar/product/<slug>.
+  if (segments.length >= 3 &&
+      (segments.first == 'ae-en' || segments.first == 'ae-ar')) {
+    segments = segments.sublist(1);
+  }
   if (segments.length < 2 || segments.first != 'product') return false;
   final slug = Uri.decodeComponent(segments[1]).trim();
   if (slug.isEmpty) return false;

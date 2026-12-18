@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:graba2z/Services/deep_link_service.dart';
 import 'package:graba2z/Controllers/addtocart.dart';
 import 'package:graba2z/Controllers/home_controller.dart';
 import 'package:graba2z/Utils/packages.dart';
@@ -74,6 +75,14 @@ class SplashScreenState extends State<SplashScreen> {
         },
       ),
     );
+    // If the app was opened from a shared product link, open that
+    // product now that home is in place (skipped during onboarding —
+    // the link is dropped rather than interrupting first launch).
+    if (onboardingDone) {
+      Future.delayed(const Duration(milliseconds: 600), () {
+        DeepLinkService.openPendingIfAny();
+      });
+    }
   }
 
   /// **New method to load `userId` from `SharedPreferences`**
