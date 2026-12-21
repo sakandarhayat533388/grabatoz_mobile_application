@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'event_effects.dart';
+
 /// Parses a hex color string into a [Color].
 ///
 /// - Trims whitespace; null / empty returns null.
@@ -39,6 +41,7 @@ class AppTheme {
   final Map<String, String> page;
   final Map<String, String> logos;
   final Map<String, double> logoWidths;
+  final EventEffects? eventEffects;
 
   const AppTheme({
     required this.enabled,
@@ -51,6 +54,7 @@ class AppTheme {
     required this.page,
     required this.logos,
     required this.logoWidths,
+    this.eventEffects,
   });
 
   static Map<String, String> _strMap(dynamic value) {
@@ -104,6 +108,7 @@ class AppTheme {
       page: _strMap(json['page']),
       logos: logos,
       logoWidths: logoWidths,
+      eventEffects: EventEffects.fromJson(json['eventEffects']),
     );
   }
 

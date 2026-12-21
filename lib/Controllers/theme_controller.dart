@@ -5,12 +5,34 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:graba2z/Models/app_theme.dart';
+import 'package:graba2z/Models/event_effects.dart';
 import 'package:graba2z/Services/theme_api.dart';
 
 class AppThemeController extends GetxController {
   final Rx<AppTheme> theme = AppTheme.defaults().obs;
 
   static const String cacheKey = 'app_theme_json';
+
+  DateTime? _lastRefreshAt;
+
+  /// Identity of the event whose card was closed this session.
+  final Rx<String?> dismissedEventIdentity = Rx<String?>(null);
+
+  /// The published event, or null when the theme/event is disabled.
+  /// Schedule and screen scope are checked by the overlay.
+  EventEffects? get event {
+    if (!theme.value.enabled) return null;
+    final event = theme.value.eventEffects;
+    if (event == null || !event.enabled) return null;
+    return event;
+  }
+
+  void dismissEventCard() {
+    dismissedEventIdentity.value = event?.identity;
+  }
+
+  bool get eventCardDismissed =>
+      event != null && dismissedEventIdentity.value == event!.identity;
 
   Future<void> loadFromCache() async {
     try {
@@ -30,10 +52,22 @@ class AppThemeController extends GetxController {
       final json = await ThemeApi.fetchThemeJson();
       if (json != null) {
         theme.value = AppTheme.fromJson(json);
+        _lastRefreshAt = DateTime.now();
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(cacheKey, jsonEncode(json));
       }
     } catch (_) {}
+  }
+
+  /// Refresh only when the last successful fetch is older than [maxAge]
+  /// (used on app resume so a newly published event appears without
+  /// polling in the background).
+  Future<void> refreshIfStale({
+    Duration maxAge = const Duration(minutes: 2),
+  }) async {
+    final last = _lastRefreshAt;
+    if (last != null && DateTime.now().difference(last) < maxAge) return;
+    await refresh();
   }
 
   AppTheme get _effective =>

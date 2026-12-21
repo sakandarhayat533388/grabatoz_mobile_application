@@ -6,6 +6,7 @@ import 'package:graba2z/Controllers/loyalty_controller.dart';
 import 'package:graba2z/Controllers/referral_controller.dart';
 import 'package:graba2z/Controllers/theme_controller.dart';
 import 'package:graba2z/Services/deep_link_service.dart';
+import 'package:graba2z/Widgets/event_overlay.dart';
 import 'package:graba2z/Services/push_notification_service.dart';
 import 'package:graba2z/Utils/app_translations.dart';
 import 'package:graba2z/Api/Services/apiservices.dart';
@@ -279,7 +280,21 @@ class _MyAppState extends State<MyApp> {
         ),
       ),
       home: SplashScreen(),
-      builder: EasyLoading.init(),
+      routingCallback: (routing) {
+        EventOverlay.currentRoute.value = routing?.current;
+      },
+      builder: (context, child) {
+        final easyLoading = EasyLoading.init();
+        return easyLoading(
+          context,
+          Stack(
+            children: [
+              if (child != null) child,
+              const EventOverlay(),
+            ],
+          ),
+        );
+      },
     );
   }
 }
