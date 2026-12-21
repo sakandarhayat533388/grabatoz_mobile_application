@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -326,12 +329,30 @@ class _EventCard extends StatelessWidget {
     }
   }
 
-  Widget _gifts(double size) => Image.asset(
-        'assets/images/event-gifts.png',
-        width: size,
-        height: size,
-        fit: BoxFit.contain,
-      );
+  // The gift artwork is stored base64-encoded in the repo (the push
+  // tooling is text-only), so it is decoded once and cached.
+  static Uint8List? _giftsBytes;
+
+  Widget _gifts(double size) {
+    final cached = _giftsBytes;
+    if (cached != null) {
+      return Image.memory(cached,
+          width: size, height: size, fit: BoxFit.contain);
+    }
+    return FutureBuilder<String>(
+      future: rootBundle.loadString('assets/images/event-gifts.png'),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) return SizedBox(width: size, height: size);
+        try {
+          _giftsBytes = base64Decode(snapshot.data!.trim());
+        } catch (_) {
+          return SizedBox(width: size, height: size);
+        }
+        return Image.memory(_giftsBytes!,
+            width: size, height: size, fit: BoxFit.contain);
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
