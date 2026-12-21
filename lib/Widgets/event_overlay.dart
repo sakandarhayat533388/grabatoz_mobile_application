@@ -30,9 +30,13 @@ class EventOverlay extends StatefulWidget {
   const EventOverlay({super.key});
 
   /// Current route name, fed from GetMaterialApp's routingCallback.
-  /// Unnamed routes (the home shell) report null or '/'.
+  /// Unnamed routes (the home shell, pushed via Navigator) report ''.
   static final ValueNotifier<String?> currentRoute =
       ValueNotifier<String?>(null);
+
+  /// True once the splash screen has navigated to the home shell, so the
+  /// event does not render over the splash itself.
+  static final ValueNotifier<bool> shellReady = ValueNotifier<bool>(false);
 
   @override
   State<EventOverlay> createState() => _EventOverlayState();
@@ -80,8 +84,10 @@ class _EventOverlayState extends State<EventOverlay>
   }
 
   bool _screenEligible(EventEffects event, String? route, int tabIndex) {
-    final isShell = route == null || route == '/' || route == '/Home';
+    final isShell =
+        route == null || route == '' || route == '/' || route == '/Home';
     if (isShell) {
+      if (!EventOverlay.shellReady.value) return false;
       if (tabIndex == 0) return true; // Home tab: both scopes.
       if (tabIndex == 2) return event.scope == 'all'; // Shop tab.
       return false; // Wishlist, profile, chat stay clear.
@@ -122,16 +128,21 @@ class _EventOverlayState extends State<EventOverlay>
         _ticker.stop();
         return const SizedBox.shrink();
       }
-      return ValueListenableBuilder<String?>(
-        valueListenable: EventOverlay.currentRoute,
-        builder: (context, route, _) {
-          return GetBuilder<BottomNavigationController>(
-            builder: (nav) {
-              if (!_screenEligible(event, route, nav.tabIndex)) {
-                _ticker.stop();
-                return const SizedBox.shrink();
-              }
-              return _buildOverlay(context, controller, event);
+      return ValueListenableBuilder<bool>(
+        valueListenable: EventOverlay.shellReady,
+        builder: (context, _, __) {
+          return ValueListenableBuilder<String?>(
+            valueListenable: EventOverlay.currentRoute,
+            builder: (context, route, _) {
+              return GetBuilder<BottomNavigationController>(
+                builder: (nav) {
+                  if (!_screenEligible(event, route, nav.tabIndex)) {
+                    _ticker.stop();
+                    return const SizedBox.shrink();
+                  }
+                  return _buildOverlay(context, controller, event);
+                },
+              );
             },
           );
         },
