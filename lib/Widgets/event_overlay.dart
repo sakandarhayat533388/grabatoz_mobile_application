@@ -47,6 +47,10 @@ class _EventOverlayState extends State<EventOverlay>
   late final AnimationController _ticker;
   Timer? _boundaryTimer;
   bool _appResumed = true;
+
+  /// The decoration (gift/lantern) shows on its own; tapping it expands
+  /// the offer card beside it, and the card's close collapses it back.
+  bool _cardExpanded = false;
   final Map<String, ui.Image> _particleImages = {};
   final Set<String> _particleImagesLoading = {};
 
@@ -193,7 +197,16 @@ class _EventOverlayState extends State<EventOverlay>
               event: event,
               ticker: _ticker,
               reducedMotion: reducedMotion,
-              onClose: controller.dismissEventCard,
+              expanded: _cardExpanded,
+              onToggle: () =>
+                  setState(() => _cardExpanded = !_cardExpanded),
+              onClose: () {
+                if (event.showDecoration) {
+                  setState(() => _cardExpanded = false);
+                } else {
+                  controller.dismissEventCard();
+                }
+              },
               onTapLink: () => _openLink(event.link),
             ),
           ),
@@ -301,6 +314,8 @@ class _EventCard extends StatelessWidget {
   final EventEffects event;
   final Animation<double> ticker;
   final bool reducedMotion;
+  final bool expanded;
+  final VoidCallback onToggle;
   final VoidCallback onClose;
   final VoidCallback onTapLink;
 
@@ -308,6 +323,8 @@ class _EventCard extends StatelessWidget {
     required this.event,
     required this.ticker,
     required this.reducedMotion,
+    required this.expanded,
+    required this.onToggle,
     required this.onClose,
     required this.onTapLink,
   });
@@ -384,8 +401,12 @@ class _EventCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          if (event.showDecoration) _artwork(artworkSize),
-          if (event.showOffer)
+          if (event.showDecoration)
+            GestureDetector(
+              onTap: event.showOffer ? onToggle : null,
+              child: _artwork(artworkSize),
+            ),
+          if (event.showOffer && (expanded || !event.showDecoration))
             Container(
               constraints: BoxConstraints(maxWidth: 230 * scale),
               margin: const EdgeInsetsDirectional.only(start: 8),
@@ -462,14 +483,6 @@ class _EventCard extends StatelessWidget {
                     ),
                   ],
                 ],
-              ),
-            )
-          else if (event.showDecoration)
-            GestureDetector(
-              onTap: onClose,
-              child: const Padding(
-                padding: EdgeInsets.all(2),
-                child: Icon(Icons.close, size: 18, color: Colors.black45),
               ),
             ),
         ],
