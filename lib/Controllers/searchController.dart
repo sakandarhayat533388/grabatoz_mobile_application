@@ -53,6 +53,9 @@ class SearchScController extends GetxController {
       double minPrice,
       double maxPrice,
       ) async {
+    // New search/filter: drop the previous query's total so the count
+    // label never shows a stale number while this request loads.
+    if (searhProducts.isEmpty) totalProducts.value = 0;
     // ✅ Debugging print statements
     isrequesting.value = 1;
     isFetchingMore = true;
@@ -99,6 +102,8 @@ class SearchScController extends GetxController {
       final pagination = jsonResponse['pagination'];
       if (pagination is Map && pagination['totalProducts'] is num) {
         totalProducts.value = (pagination['totalProducts'] as num).toInt();
+      } else if (searhProducts.isEmpty) {
+        totalProducts.value = 0;
       }
       // var body = jsonDecode(response.body);
       // searhProducts.value = body;

@@ -60,6 +60,7 @@ class ShopController extends GetxController {
         isLoadingMore(true);
       } else {
         isLoading(true);
+        totalCount.value = 0; // never show the previous query's total
       }
 
       final uri = _buildProductsUri(
