@@ -1034,7 +1034,17 @@ class _NewAllProductState extends State<NewAllProduct> {
                                   size: 18, color: kPrimaryColor),
                               SizedBox(width: 10,),
                               Text(
-                                'product_products_found'.trParams({'count': filteredProducts.length.toString()}),
+                                'product_products_found'.trParams({
+                                  'count': (filteredProducts.length >=
+                                              _searchScController
+                                                  .searhProducts.length &&
+                                          _searchScController
+                                                  .totalProducts.value >
+                                              filteredProducts.length)
+                                      ? _searchScController.totalProducts.value
+                                          .toString()
+                                      : filteredProducts.length.toString()
+                                }),
                                 style: const TextStyle(
                                     fontSize: 14, fontWeight: FontWeight.w700),
                                 overflow: TextOverflow.ellipsis,
