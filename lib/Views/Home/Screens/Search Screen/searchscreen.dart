@@ -900,7 +900,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
     // Fetch up to 2.5k for accurate total count
 
-    _searchScController.limit.value = 2500;
+    _searchScController.limit.value = 60; // paged; 2500 took ~50s
 
     _searchScController.isMoreDataAvailableForShop.value = true;
 
@@ -1446,7 +1446,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
         .setSearchQuery(''); // do not use clearSearchQuery() here
 
-    _searchScController.limit.value = 2500; // fetch up to 2.5k
+    _searchScController.limit.value = 60; // paged; 2500 took ~50s // fetch up to 2.5k
 
     _searchScController.searhProducts.clear();
 

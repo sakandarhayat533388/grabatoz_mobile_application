@@ -82,7 +82,13 @@ class ProductController extends GetxController {
     try {
       isLoading(true);
 
-      final response = await http.get(Uri.parse(Configss.product));
+      // Server-side search: downloading the whole catalogue (2,739
+      // products) for every query took ~50s on the live API.
+      final uri = Uri.parse(Configss.product).replace(queryParameters: {
+        'search': query.trim(),
+        'limit': '100',
+      });
+      final response = await http.get(uri);
 
       if (response.statusCode != 200) {
         allProducts.clear();

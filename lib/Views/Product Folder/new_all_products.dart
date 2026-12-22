@@ -319,7 +319,7 @@ class _NewAllProductState extends State<NewAllProduct> {
       _searchScController.fetchedIds.clear();
 
       // CHANGE: fetch up to 2.5k for accurate total count (instead of 10k+)
-      _searchScController.limit.value = 2500;
+      _searchScController.limit.value = 60; // paged; 2500 took ~50s
       _searchScController.isrequesting.value = 1;
       _searchScController.isMoreDataAvailableForShop.value = true;
       _searchScController.setSearchQuery('');
@@ -374,7 +374,7 @@ class _NewAllProductState extends State<NewAllProduct> {
     }
 
     // Reset/prepare local state
-    _searchScController.limit.value = 2500; // CHANGE: fetch up to 2.5k for accuracy
+    _searchScController.limit.value = 60; // paged; 2500 took ~50s // CHANGE: fetch up to 2.5k for accuracy
     _searchScController.searhProducts.clear();
     _searchScController.fetchedIds.clear();
     _searchScController.hasFilterApplied.value = true;
