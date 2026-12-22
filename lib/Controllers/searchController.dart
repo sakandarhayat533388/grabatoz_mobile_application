@@ -16,6 +16,10 @@ class SearchScController extends GetxController {
   // List<String> get categories => _categories;
 
   final searhProducts = [].obs;
+
+  /// Server-reported total for the current query (pagination block),
+  /// so the count label shows e.g. 2739 while only a page is loaded.
+  final totalProducts = 0.obs;
   List<String> _brands = [];
   List<String> get brands => _brands;
 
@@ -92,6 +96,10 @@ class SearchScController extends GetxController {
       final jsonResponse = jsonDecode(response.body);
       // final data = jsonResponse;
       final data = jsonResponse['data'];
+      final pagination = jsonResponse['pagination'];
+      if (pagination is Map && pagination['totalProducts'] is num) {
+        totalProducts.value = (pagination['totalProducts'] as num).toInt();
+      }
       // var body = jsonDecode(response.body);
       // searhProducts.value = body;
 

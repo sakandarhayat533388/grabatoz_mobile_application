@@ -858,7 +858,16 @@ class _NewAllProductState extends State<NewAllProduct> {
                         Icon(Icons.inventory_2, size: 18, color: kPrimaryColor),
                         const SizedBox(width: 10),
                         Text(
-                          'product_products_found'.trParams({'count': applied.length.toString()}),
+                          'product_products_found'.trParams({
+                            'count': (applied.length >=
+                                        _searchScController
+                                            .searhProducts.length &&
+                                    _searchScController.totalProducts.value >
+                                        applied.length)
+                                ? _searchScController.totalProducts.value
+                                    .toString()
+                                : applied.length.toString()
+                          }),
                           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                           overflow: TextOverflow.ellipsis,
                         ),
