@@ -7,6 +7,27 @@ import 'dart:convert';
 class ShopController extends GetxController {
   var productList = <dynamic>[].obs;
   var isLoading = false.obs;
+  var isLoadingMore = false.obs;
+  var hasMore = false.obs;
+
+  /// Products are paged from the server (60 at a time). Fetching the
+  /// whole catalogue took ~50s / 2,739 products on the live API.
+  static const int pageLimit = 60;
+
+  // Short-lived in-memory cache so revisiting a shop page is instant.
+  static final Map<String, (DateTime, List<dynamic>)> _cache = {};
+  static const Duration _cacheTtl = Duration(minutes: 5);
+
+  // Last query, kept so loadMore() can fetch the next page.
+  String? _lastId;
+  String? _lastParentType;
+  List<String> _lastMakeIds = const [];
+  List<String> _lastModelIds = const [];
+  List<String> _lastSeriesIds = const [];
+  List<String> _lastManufacturerIds = const [];
+  List<String> _lastSoldByIds = const [];
+  String _lastSortBy = 'newest';
+  int _currentPage = 1;
 
   Future<void> fetchProducts({
     required String? id,
@@ -18,10 +39,24 @@ class ShopController extends GetxController {
     List<String> soldByIds = const [],
     String sortBy = 'newest',
     int page = 1,
-    int limit = 2500,
+    int limit = pageLimit,
+    bool append = false,
   }) async {
+    _lastId = id;
+    _lastParentType = parentType;
+    _lastMakeIds = makeIds;
+    _lastModelIds = modelIds;
+    _lastSeriesIds = seriesIds;
+    _lastManufacturerIds = manufacturerIds;
+    _lastSoldByIds = soldByIds;
+    _lastSortBy = sortBy;
+    _currentPage = page;
     try {
-      isLoading(true);
+      if (append) {
+        isLoadingMore(true);
+      } else {
+        isLoading(true);
+      }
 
       final uri = _buildProductsUri(
         id: id,
@@ -37,6 +72,15 @@ class ShopController extends GetxController {
       );
 
       developer.log("Fetching products: $uri", name: "FetchProducts");
+      if (!append) {
+        final cached = _cache[uri.toString()];
+        if (cached != null &&
+            DateTime.now().difference(cached.$1) < _cacheTtl) {
+          productList.value = List<dynamic>.from(cached.$2);
+          hasMore.value = cached.$2.length >= limit;
+          return;
+        }
+      }
       var response = await http.get(uri);
       List<dynamic>? productData;
 
@@ -46,7 +90,8 @@ class ShopController extends GetxController {
       }
 
       // Fallback if primary query returned 0 products
-      if ((productData == null || productData.isEmpty) &&
+      if (!append &&
+          (productData == null || productData.isEmpty) &&
           id != null &&
           id.trim().isNotEmpty &&
           makeIds.isEmpty &&
@@ -54,8 +99,12 @@ class ShopController extends GetxController {
           seriesIds.isEmpty) {
         final lower = (parentType ?? '').toLowerCase().trim();
         final fallbackParam = (lower == 'subcategory') ? 'subCategory' : 'category';
-        final fallbackUri = Uri.parse(Configss.product)
-            .replace(queryParameters: {fallbackParam: id.trim()});
+        final fallbackUri = Uri.parse(Configss.product).replace(
+            queryParameters: {
+              fallbackParam: id.trim(),
+              'page': '1',
+              'limit': '$limit',
+            });
         developer.log("Fallback fetching products: $fallbackUri", name: "FetchProducts");
         final fallbackRes = await http.get(fallbackUri);
         if (fallbackRes.statusCode == 200) {
@@ -79,15 +128,40 @@ class ShopController extends GetxController {
                 name: "FetchProducts");
           }
         }
-        productList.value = filtered;
-      } else {
+        if (append) {
+          productList.addAll(filtered);
+        } else {
+          productList.value = filtered;
+          _cache[uri.toString()] =
+              (DateTime.now(), List<dynamic>.from(filtered));
+        }
+        hasMore.value = filtered.length >= limit;
+      } else if (!append) {
         productList.clear();
+        hasMore.value = false;
       }
     } catch (e) {
-      Get.snackbar("Error", e.toString());
+      if (!append) Get.snackbar("Error", e.toString());
     } finally {
       isLoading(false);
+      isLoadingMore(false);
     }
+  }
+
+  Future<void> loadMore() async {
+    if (isLoading.value || isLoadingMore.value || !hasMore.value) return;
+    await fetchProducts(
+      id: _lastId,
+      parentType: _lastParentType,
+      makeIds: _lastMakeIds,
+      modelIds: _lastModelIds,
+      seriesIds: _lastSeriesIds,
+      manufacturerIds: _lastManufacturerIds,
+      soldByIds: _lastSoldByIds,
+      sortBy: _lastSortBy,
+      page: _currentPage + 1,
+      append: true,
+    );
   }
 
   Uri _buildProductsUri({
@@ -154,7 +228,10 @@ class ShopController extends GetxController {
       return baseUri.replace(query: params.join('&'));
     }
 
-    final queryParams = <String, String>{};
+    final queryParams = <String, String>{
+      'page': page.toString(),
+      'limit': limit.toString(),
+    };
     final productParam = _productFilterParam(parentType);
     if (productParam != null && id != null && id.trim().isNotEmpty) {
       queryParams[productParam] = id.trim();

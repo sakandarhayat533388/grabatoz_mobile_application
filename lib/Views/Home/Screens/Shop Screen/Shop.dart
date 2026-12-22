@@ -811,22 +811,44 @@ class _ShopState extends State<Shop> {
                 ),
               ),
             ),
-            // Load More reveals locally (server paging disabled when fetching 2.5k)
+            // Load More reveals locally first, then pages the server
+            // (60 products per page) when everything loaded is shown.
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                 child: Center(
-                  child: (visibleCount < displayable.length)
+                  child: (visibleCount < displayable.length ||
+                          controller.hasMore.value)
                       ? ElevatedButton(
                           style: _webLikeLoadMoreStyle(),
-                          onPressed: () {
-                            final total = displayable.length;
-                            final next = visibleCount + pageSize;
-                            setState(() {
-                              visibleCount = next > total ? total : next;
-                            });
-                          },
-                          child: Text('shop_load_more_btn'.tr),
+                          onPressed: controller.isLoadingMore.value
+                              ? null
+                              : () async {
+                                  if (visibleCount < displayable.length) {
+                                    final total = displayable.length;
+                                    final next = visibleCount + pageSize;
+                                    setState(() {
+                                      visibleCount =
+                                          next > total ? total : next;
+                                    });
+                                  } else {
+                                    await controller.loadMore();
+                                    if (mounted) {
+                                      setState(() {
+                                        visibleCount +=
+                                            ShopController.pageLimit;
+                                      });
+                                    }
+                                  }
+                                },
+                          child: controller.isLoadingMore.value
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2),
+                                )
+                              : Text('shop_load_more_btn'.tr),
                         )
                       : const SizedBox.shrink(),
                 ),
