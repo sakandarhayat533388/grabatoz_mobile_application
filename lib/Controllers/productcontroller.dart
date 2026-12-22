@@ -13,6 +13,7 @@ class ShopController extends GetxController {
   /// Server-reported total for the current query, so the count label
   /// shows the full total while only one page is loaded.
   var totalCount = 0.obs;
+  int _fetchGeneration = 0;
 
   /// Products are paged from the server (60 at a time). Fetching the
   /// whole catalogue took ~50s / 2,739 products on the live API.
@@ -55,6 +56,7 @@ class ShopController extends GetxController {
     _lastSoldByIds = soldByIds;
     _lastSortBy = sortBy;
     _currentPage = page;
+    final generation = append ? _fetchGeneration : ++_fetchGeneration;
     try {
       if (append) {
         isLoadingMore(true);
@@ -92,10 +94,13 @@ class ShopController extends GetxController {
       if (response.statusCode == 200) {
         final decoded = json.decode(response.body);
         productData = _extractProductList(decoded);
-        if (decoded is Map && decoded['totalCount'] is num) {
-          totalCount.value = (decoded['totalCount'] as num).toInt();
-        } else if (!append) {
-          _fetchTotalCount(id: id, parentType: parentType);
+        if (generation == _fetchGeneration) {
+          if (decoded is Map && decoded['totalCount'] is num) {
+            totalCount.value = (decoded['totalCount'] as num).toInt();
+          } else if (!append) {
+            _fetchTotalCount(
+                id: id, parentType: parentType, generation: generation);
+          }
         }
       }
 
@@ -163,6 +168,7 @@ class ShopController extends GetxController {
   Future<void> _fetchTotalCount({
     required String? id,
     required String? parentType,
+    required int generation,
   }) async {
     try {
       final params = <String, String>{'limit': '1'};
@@ -175,7 +181,9 @@ class ShopController extends GetxController {
       final res = await http.get(uri);
       if (res.statusCode == 200) {
         final decoded = json.decode(res.body);
-        if (decoded is Map && decoded['totalCount'] is num) {
+        if (generation == _fetchGeneration &&
+            decoded is Map &&
+            decoded['totalCount'] is num) {
           totalCount.value = (decoded['totalCount'] as num).toInt();
         }
       }

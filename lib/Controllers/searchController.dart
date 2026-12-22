@@ -20,6 +20,10 @@ class SearchScController extends GetxController {
   /// Server-reported total for the current query (pagination block),
   /// so the count label shows e.g. 2739 while only a page is loaded.
   final totalProducts = 0.obs;
+
+  /// Guards against a slow previous request overwriting the count of
+  /// the current search/filter.
+  int _fetchGeneration = 0;
   List<String> _brands = [];
   List<String> get brands => _brands;
 
@@ -55,6 +59,7 @@ class SearchScController extends GetxController {
       ) async {
     // New search/filter: drop the previous query's total so the count
     // label never shows a stale number while this request loads.
+    final generation = ++_fetchGeneration;
     if (searhProducts.isEmpty) totalProducts.value = 0;
     // ✅ Debugging print statements
     isrequesting.value = 1;
@@ -100,10 +105,12 @@ class SearchScController extends GetxController {
       // final data = jsonResponse;
       final data = jsonResponse['data'];
       final pagination = jsonResponse['pagination'];
-      if (pagination is Map && pagination['totalProducts'] is num) {
-        totalProducts.value = (pagination['totalProducts'] as num).toInt();
-      } else if (searhProducts.isEmpty) {
-        totalProducts.value = 0;
+      if (generation == _fetchGeneration) {
+        if (pagination is Map && pagination['totalProducts'] is num) {
+          totalProducts.value = (pagination['totalProducts'] as num).toInt();
+        } else if (searhProducts.isEmpty) {
+          totalProducts.value = 0;
+        }
       }
       // var body = jsonDecode(response.body);
       // searhProducts.value = body;
