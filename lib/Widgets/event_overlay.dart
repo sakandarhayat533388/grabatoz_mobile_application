@@ -541,11 +541,15 @@ class _ParticlePainter extends CustomPainter {
     required this.progress,
     required this.images,
     required this.onNeedImage,
-  }) : super(repaint: progress);
+  })  : _cachedParticles = _buildParticles(layers),
+        super(repaint: progress);
 
   static const int _budget = 24;
 
-  List<_Particle> _particles() {
+  /// Computed once per layer configuration, not on every frame.
+  final List<_Particle> _cachedParticles;
+
+  static List<_Particle> _buildParticles(List<EventParticleLayer> layers) {
     final totalDensity =
         layers.fold<int>(0, (sum, layer) => sum + layer.density);
     if (totalDensity == 0) return const [];
@@ -575,7 +579,7 @@ class _ParticlePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final elapsedSeconds = progress.value * 60;
-    for (final particle in _particles()) {
+    for (final particle in _cachedParticles) {
       final layer = particle.layer;
       final cycle = (elapsedSeconds / layer.speed + particle.phase) % 1.0;
       final drift = switch (layer.direction) {
