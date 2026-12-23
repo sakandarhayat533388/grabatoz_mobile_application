@@ -267,10 +267,12 @@ class _HomeScreenViewState extends State<HomeScreenView>
         _navigateInternalLink(link, item.name);
       }
     } else {
-      final categoryTargetId = (item.slug != null && item.slug!.trim().isNotEmpty)
-          ? item.slug!.trim()
-          : (item.id != null && item.id!.trim().isNotEmpty)
-              ? item.id!.trim()
+      // ID first: catalogue category fields are IDs, slugs of
+      // subcategories (mobile-accessories) don't match them.
+      final categoryTargetId = (item.id != null && item.id!.trim().isNotEmpty)
+          ? item.id!.trim()
+          : (item.slug != null && item.slug!.trim().isNotEmpty)
+              ? item.slug!.trim()
               : generateSlug(item.name ?? '');
 
       Get.to(() => bannerProduct(
