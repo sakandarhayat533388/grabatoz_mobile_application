@@ -308,9 +308,11 @@ class _ShopCategoryFilterState extends State<ShopCategoryFilter> {
       log('Error fetching brands: $e');
     } finally {
       if (mounted) {
-        // Now extract brands from products using the map
-        _extractBrandsFromProducts();
         setState(() => _isBrandsLoading = false);
+        // Brand names are in now: rebuild brands/options from the
+        // selected category's products (not the filtered list on
+        // screen, which would hide the other brands).
+        _refreshSystemOptionsForSelection();
       }
     }
   }
