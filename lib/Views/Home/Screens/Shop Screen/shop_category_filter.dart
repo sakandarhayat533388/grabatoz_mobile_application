@@ -340,6 +340,8 @@ class _ShopCategoryFilterState extends State<ShopCategoryFilter> {
           _isSoldByLoading = false;
         });
       }
+      // All Categories: show every brand that has products.
+      _showAllBrands();
       return;
     }
 
@@ -708,6 +710,22 @@ class _ShopCategoryFilterState extends State<ShopCategoryFilter> {
   }
 
   // Extract brands from current products and map to names
+  void _showAllBrands() {
+    if (_allBrandsMap.isEmpty) return;
+    final brandsList = _allBrandsMap.entries
+        .map((e) => {
+              'id': e.key,
+              'name': e.value,
+              'nameAr': _allBrandsArMap[e.key] ?? '',
+            })
+        .toList()
+      ..sort((a, b) => (a['name'] ?? '').compareTo(b['name'] ?? ''));
+    if (!mounted) return;
+    setState(() {
+      _availableBrands = brandsList;
+    });
+  }
+
   void _extractBrandsFromProducts([List<dynamic>? fromProducts]) {
     final Set<String> brandIdsInProducts = {};
     final source = fromProducts ?? widget.products;
