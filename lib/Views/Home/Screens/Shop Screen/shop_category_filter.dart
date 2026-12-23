@@ -526,7 +526,9 @@ class _ShopCategoryFilterState extends State<ShopCategoryFilter> {
     final queryParams = <String, String>{};
 
     if (selectedSubCategoryId != null && selectedSubCategoryId.isNotEmpty) {
-      queryParams['subcategory'] = selectedSubCategoryId;
+      // Server filters subcategories via category=<subId>;
+      // subcategory= is ignored and returns the whole catalogue.
+      queryParams['category'] = selectedSubCategoryId;
     } else if (selectedCategoryId != null &&
         selectedCategoryId != 'all' &&
         selectedCategoryId.isNotEmpty) {
