@@ -151,6 +151,10 @@ class bannerProductController extends GetxController {
         .replaceAll(RegExp(r'[^a-z0-9]+'), ' ')
         .split(' ')
         .where((w) => w.length > 2)
+        // chargers -> charger, holders -> holder
+        .map((w) => w.endsWith('s') && w.length > 3
+            ? w.substring(0, w.length - 1)
+            : w)
         .toList();
     if (words.isNotEmpty && words.every((w) => productName.contains(w))) {
       return true;
