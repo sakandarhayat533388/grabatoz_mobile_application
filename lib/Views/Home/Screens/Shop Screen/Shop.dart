@@ -46,7 +46,7 @@ class _ShopState extends State<Shop> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late final String _controllerTag;
 
-  static const int pageSize = 12;
+  static const int pageSize = 60;
   int visibleCount = pageSize;
 
   // Current title - changes when category is selected

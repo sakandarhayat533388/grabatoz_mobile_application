@@ -182,21 +182,24 @@ class ShopController extends GetxController {
               .compareTo((a['createdAt'] ?? '').toString()));
       }
 
-      totalCount.value = filtered.length;
-      final startIndex = (page - 1) * limit;
-      final slice = startIndex >= filtered.length
-          ? <dynamic>[]
-          : filtered.sublist(
-              startIndex,
-              (startIndex + limit) > filtered.length
-                  ? filtered.length
-                  : startIndex + limit);
-      if (append) {
-        productList.addAll(slice);
-      } else {
-        productList.value = slice;
+      // Out of stock always last, from the very first screen.
+      int stockRank(Map p) {
+        final st = (p['stockStatus'] ?? '').toString().toLowerCase();
+        if (st == 'out of stock') return 2;
+        if (st == 'preorder' || st == 'pre order') return 1;
+        return 0;
       }
-      hasMore.value = startIndex + slice.length < filtered.length;
+
+      final ordered = [
+        ...filtered.where((e) => stockRank(e as Map) == 0),
+        ...filtered.where((e) => stockRank(e as Map) == 1),
+        ...filtered.where((e) => stockRank(e as Map) == 2),
+      ];
+      totalCount.value = ordered.length;
+      // Whole filtered list at once; the page reveals 60 at a time
+      // locally, so Load More never reshuffles/refreshes the grid.
+      productList.value = ordered;
+      hasMore.value = false;
     } catch (e) {
       if (!append) Get.snackbar("Error", e.toString());
     } finally {
