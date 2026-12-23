@@ -371,7 +371,11 @@ class _ShopCategoryFilterState extends State<ShopCategoryFilter> {
     try {
       final localProducts = _filterProductsForSelectedCategory(widget.products);
       final responses = await Future.wait([
-        _fetchProductsForSelectedCategory(),
+        // Products already on screen are enough to build the options;
+        // only hit the network when the category is not represented.
+        localProducts.isNotEmpty
+            ? Future.value(const <dynamic>[])
+            : _fetchProductsForSelectedCategory(),
         _fetchProductSystemOptionsById('series'),
         _fetchProductSystemOptionsById('manufacturer'),
         _fetchProductSystemOptionsById('sold-by'),
@@ -519,13 +523,21 @@ class _ShopCategoryFilterState extends State<ShopCategoryFilter> {
       return const [];
     }
 
-    final uri = Uri.parse(Configss.product).replace(
+    // Capped page via shop-query: fetching the whole category (788
+    // full products, ~12s) just to extract filter options was the
+    // slow part of opening this drawer.
+    queryParams['limit'] = '250';
+    final uri = Uri.parse(Configss.shopQueryProducts).replace(
       queryParameters: queryParams,
     );
     final response = await http.get(uri);
     if (response.statusCode != 200) return const [];
 
-    return _extractList(jsonDecode(response.body));
+    final decoded = jsonDecode(response.body);
+    if (decoded is Map && decoded['products'] is List) {
+      return decoded['products'] as List<dynamic>;
+    }
+    return _extractList(decoded);
   }
 
   Future<Map<String, String>> _fetchProductSystemOptionsById(
