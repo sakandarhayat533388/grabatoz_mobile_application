@@ -42,7 +42,7 @@ class _bannerProductState extends State<bannerProduct> {
 
   final bannerProductController controller = Get.put(bannerProductController());
 
-  static const int pageSize = 12;
+  static const int pageSize = 60;
   int visibleCount = pageSize;
 
   // Filter state

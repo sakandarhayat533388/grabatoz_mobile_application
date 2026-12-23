@@ -42,10 +42,27 @@ class bannerProductController extends GetxController {
                   (resolvedId != null && _matchesId(p, resolvedId)) ||
                   _matches(p, query))
               .toList();
+      // Out of stock always last, like Shop.
+      int stockRank(dynamic e) {
+        final st = e is Map
+            ? (e['stockStatus'] ?? '').toString().toLowerCase()
+            : '';
+        if (st == 'out of stock') return 2;
+        if (st == 'preorder' || st == 'pre order') return 1;
+        return 0;
+      }
+
+      _filtered = [
+        ..._filtered.where((e) => stockRank(e) == 0),
+        ..._filtered.where((e) => stockRank(e) == 1),
+        ..._filtered.where((e) => stockRank(e) == 2),
+      ];
       totalCount.value = _filtered.length;
-      _shown = _filtered.length < pageLimit ? _filtered.length : pageLimit;
-      bannerProductList.value = _filtered.sublist(0, _shown);
-      hasMore.value = _shown < _filtered.length;
+      // Whole list at once; page reveals 60 at a time locally so
+      // Load More never refreshes and count shows the real total.
+      _shown = _filtered.length;
+      bannerProductList.value = List<dynamic>.from(_filtered);
+      hasMore.value = false;
     } catch (e) {
       if (generation == _generation) Get.snackbar("Error", e.toString());
     } finally {
