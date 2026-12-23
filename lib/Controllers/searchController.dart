@@ -137,8 +137,15 @@ class SearchScController extends GetxController {
         params[brandName] = brandId;
       }
     }
-    if (firstName.isNotEmpty && firstValue.isNotEmpty) params[firstName] = firstValue;
-    if (secondName.isNotEmpty && secondValue.isNotEmpty) params[secondName] = secondValue;
+    // Server filters subcategories via category=<subId>;
+    // subcategory= is ignored / returns nothing.
+    String paramName(String n) => n == 'subcategory' ? 'category' : n;
+    if (firstName.isNotEmpty && firstValue.isNotEmpty) {
+      params[paramName(firstName)] = firstValue;
+    }
+    if (secondName.isNotEmpty && secondValue.isNotEmpty) {
+      params[paramName(secondName)] = secondValue;
+    }
     if (minPrice > 0) params['minPrice'] = minPrice.toStringAsFixed(0);
     if (maxPrice > 0) params['maxPrice'] = maxPrice.toStringAsFixed(0);
     // All Products (limit >= 5000): load EVERY product in one go.

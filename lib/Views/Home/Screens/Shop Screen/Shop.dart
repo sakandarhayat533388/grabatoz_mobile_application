@@ -81,6 +81,7 @@ class _ShopState extends State<Shop> {
     controller.fetchProducts(
       id: widget.id,
       parentType: widget.parentType,
+      fallbackParentId: widget.parentCategoryId,
     );
     log("Fetching products for id=${widget.id}, parentType=${widget.parentType}");
 
@@ -119,6 +120,7 @@ class _ShopState extends State<Shop> {
     controller.fetchProducts(
       id: widget.id,
       parentType: widget.parentType,
+      fallbackParentId: widget.parentCategoryId,
     );
     log("Route category changed, fetching products for id=${widget.id}, parentType=${widget.parentType}");
   }
