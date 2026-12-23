@@ -7,6 +7,7 @@ import 'package:graba2z/Api/Models/menumodel.dart';
 import 'package:graba2z/Controllers/menuController.dart';
 import 'package:graba2z/Controllers/language_controller.dart';
 import 'package:graba2z/Configs/config.dart';
+import 'package:graba2z/Controllers/productcontroller.dart';
 import 'package:graba2z/Utils/appcolors.dart';
 
 class ProductSystemOption {
@@ -521,37 +522,9 @@ class _ShopCategoryFilterState extends State<ShopCategoryFilter> {
   }
 
   Future<List<dynamic>> _fetchProductsForSelectedCategory() async {
-    final selectedSubCategoryId = _selectedSubCategoryId;
-    final selectedCategoryId = _selectedCategoryId;
-    final queryParams = <String, String>{};
-
-    if (selectedSubCategoryId != null && selectedSubCategoryId.isNotEmpty) {
-      // Server filters subcategories via category=<subId>;
-      // subcategory= is ignored and returns the whole catalogue.
-      queryParams['category'] = selectedSubCategoryId;
-    } else if (selectedCategoryId != null &&
-        selectedCategoryId != 'all' &&
-        selectedCategoryId.isNotEmpty) {
-      queryParams['parentCategory'] = selectedCategoryId;
-    } else {
-      return const [];
-    }
-
-    // Capped page via shop-query: fetching the whole category (788
-    // full products, ~12s) just to extract filter options was the
-    // slow part of opening this drawer.
-    queryParams['limit'] = '250';
-    final uri = Uri.parse(Configss.shopQueryProducts).replace(
-      queryParameters: queryParams,
-    );
-    final response = await http.get(uri);
-    if (response.statusCode != 200) return const [];
-
-    final decoded = jsonDecode(response.body);
-    if (decoded is Map && decoded['products'] is List) {
-      return decoded['products'] as List<dynamic>;
-    }
-    return _extractList(decoded);
+    // Filter the already-loaded catalogue locally: no reload.
+    final catalogue = await ShopController.catalogue();
+    return _filterProductsForSelectedCategory(catalogue);
   }
 
   Future<Map<String, String>> _fetchProductSystemOptionsById(

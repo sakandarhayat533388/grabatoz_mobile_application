@@ -35,6 +35,61 @@ class ShopController extends GetxController {
   String _lastSortBy = 'newest';
   int _currentPage = 1;
 
+  // Whole catalogue, loaded once and kept 5 minutes. Category,
+  // subcategory, brand and system filters then run locally and
+  // instantly instead of reloading products from the server.
+  static List<dynamic>? _catalogue;
+  static DateTime? _catalogueAt;
+  static Future<List<dynamic>>? _catalogueLoading;
+
+  /// Shared catalogue for local filtering (filter drawer etc.).
+  static Future<List<dynamic>> catalogue() => _loadCatalogue();
+
+  static Future<List<dynamic>> _loadCatalogue() {
+    final fresh = _catalogue != null &&
+        _catalogueAt != null &&
+        DateTime.now().difference(_catalogueAt!) < _cacheTtl;
+    if (fresh) return Future.value(_catalogue!);
+    return _catalogueLoading ??= () async {
+      try {
+        Future<Map<String, dynamic>?> fetchPage(int page) async {
+          final uri = Uri.parse(Configss.shopQueryProducts).replace(
+              queryParameters: {'page': page.toString(), 'limit': '120'});
+          final res = await http.get(uri).timeout(const Duration(seconds: 60));
+          if (res.statusCode != 200) return null;
+          final decoded = json.decode(res.body);
+          return decoded is Map<String, dynamic> ? decoded : null;
+        }
+
+        final first = await fetchPage(1);
+        final total = (first?['totalCount'] as num?)?.toInt() ?? 0;
+        final all = <dynamic>[...(first?['products'] as List? ?? [])];
+        final pages = (total / 120).ceil();
+        for (var start = 2; start <= pages; start += 4) {
+          final batch = await Future.wait([
+            for (var pg = start; pg < start + 4 && pg <= pages; pg++)
+              fetchPage(pg),
+          ]);
+          for (final result in batch) {
+            if (result != null && result['products'] is List) {
+              all.addAll(result['products'] as List);
+            }
+          }
+        }
+        _catalogue = all;
+        _catalogueAt = DateTime.now();
+        return all;
+      } finally {
+        _catalogueLoading = null;
+      }
+    }();
+  }
+
+  static String _fieldId(dynamic v) {
+    if (v is Map) return (v['_id'] ?? v['id'] ?? '').toString();
+    return v?.toString() ?? '';
+  }
+
   Future<void> fetchProducts({
     required String? id,
     required String? parentType,
@@ -66,171 +121,88 @@ class ShopController extends GetxController {
         isLoadingMore(true);
       } else {
         isLoading(true);
-        // Keep the previous total until the new one arrives: the body
-        // shows a spinner while loading, and the generation guard
-        // stops a stale response overwriting it. Resetting here made
-        // the count fall back to the loaded page size (60).
+      }
+      final catalogue = await _loadCatalogue();
+      if (generation != _fetchGeneration) return;
+
+      final lower = (parentType ?? '').toLowerCase().trim();
+      final wantedId = (id ?? '').trim();
+      bool matchesCategory(Map p) {
+        if (wantedId.isEmpty || wantedId == '2') return true;
+        if (lower == 'brand') return _fieldId(p['brand']) == wantedId;
+        if (lower == 'parentcategory' || lower == 'category') {
+          return _fieldId(p['parentCategory']) == wantedId;
+        }
+        if (lower == 'subcategory') {
+          return [
+            p['category'],
+            p['subCategory'],
+            p['subCategory2'],
+            p['subCategory3'],
+            p['subCategory4'],
+          ].any((v) => _fieldId(v) == wantedId);
+        }
+        return true;
       }
 
-      final uri = _buildProductsUri(
-        id: id,
-        parentType: parentType,
-        makeIds: makeIds,
-        brandIds: brandIds,
-        modelIds: modelIds,
-        seriesIds: seriesIds,
-        manufacturerIds: manufacturerIds,
-        soldByIds: soldByIds,
-        sortBy: sortBy,
-        page: page,
-        limit: limit,
-      );
+      bool inIds(dynamic v, List<String> ids) =>
+          ids.isEmpty || ids.contains(_fieldId(v));
 
-      developer.log("Fetching products: $uri", name: "FetchProducts");
-      if (!append) {
-        final cached = _cache[uri.toString()];
-        if (cached != null &&
-            DateTime.now().difference(cached.$1) < _cacheTtl) {
-          productList.value = List<dynamic>.from(cached.$2);
-          totalCount.value = cached.$3;
-          if (cached.$3 == 0) {
-            _fetchTotalCount(
-                id: id, parentType: parentType, generation: generation);
-          }
-          hasMore.value = cached.$2.length >= limit;
-          return;
-        }
-      }
-      var response = await http.get(uri);
-      List<dynamic>? productData;
+      final filtered = catalogue.where((item) {
+        if (item is! Map) return false;
+        return matchesCategory(item) &&
+            inIds(item['brand'], brandIds) &&
+            inIds(item['make'], makeIds) &&
+            inIds(item['model'], modelIds) &&
+            inIds(item['series'], seriesIds) &&
+            inIds(item['manufacturer'], manufacturerIds) &&
+            inIds(item['soldBy'], soldByIds);
+      }).toList();
 
-      if (response.statusCode == 200) {
-        final decoded = json.decode(response.body);
-        productData = _extractProductList(decoded);
-        if (generation == _fetchGeneration) {
-          if (decoded is Map && decoded['totalCount'] is num) {
-            totalCount.value = (decoded['totalCount'] as num).toInt();
-          } else if (!append) {
-            _fetchTotalCount(
-                id: id, parentType: parentType, generation: generation);
-          }
-        }
+      double priceOf(Map p) =>
+          (p['offerPrice'] as num?)?.toDouble() ??
+          (p['price'] as num?)?.toDouble() ??
+          0;
+      switch (sortBy) {
+        case 'price-low':
+          filtered.sort((a, b) => priceOf(a as Map).compareTo(priceOf(b as Map)));
+          break;
+        case 'price-high':
+          filtered.sort((a, b) => priceOf(b as Map).compareTo(priceOf(a as Map)));
+          break;
+        case 'name':
+          filtered.sort((a, b) => (a['name'] ?? '')
+              .toString()
+              .toLowerCase()
+              .compareTo((b['name'] ?? '').toString().toLowerCase()));
+          break;
+        default:
+          filtered.sort((a, b) => (b['createdAt'] ?? '')
+              .toString()
+              .compareTo((a['createdAt'] ?? '').toString()));
       }
 
-      // Deep subcategory (level 2+): the server has no filter for it
-      // and category=<deepId> returns 0. Fetch the parent category's
-      // pages and keep products whose any subcategory field matches.
-      if (!append &&
-          (productData == null || productData.isEmpty) &&
-          id != null &&
-          id.trim().isNotEmpty &&
-          (parentType ?? '').toLowerCase().trim() == 'subcategory' &&
-          fallbackParentId != null &&
-          fallbackParentId.trim().isNotEmpty &&
-          fallbackParentId.trim() != id.trim()) {
-        final matched = <dynamic>[];
-        for (var pageNo = 1; pageNo <= 12; pageNo++) {
-          final uri = Uri.parse(Configss.shopQueryProducts).replace(
-              queryParameters: {
-                'parentCategory': fallbackParentId.trim(),
-                'page': pageNo.toString(),
-                'limit': '120',
-              });
-          final res = await http.get(uri);
-          if (res.statusCode != 200) break;
-          final decoded = json.decode(res.body);
-          final items = _extractProductList(decoded) ?? [];
-          if (items.isEmpty) break;
-          for (final item in items) {
-            if (item is Map &&
-                [
-                  item['category'],
-                  item['subCategory'],
-                  item['subCategory2'],
-                  item['subCategory3'],
-                  item['subCategory4'],
-                ].any((v) => v?.toString() == id.trim())) {
-              matched.add(item);
-            }
-          }
-          if (items.length < 120) break;
-        }
-        if (matched.isNotEmpty) {
-          productData = matched;
-          if (generation == _fetchGeneration) {
-            totalCount.value = matched.length;
-          }
-        }
+      totalCount.value = filtered.length;
+      final startIndex = (page - 1) * limit;
+      final slice = startIndex >= filtered.length
+          ? <dynamic>[]
+          : filtered.sublist(
+              startIndex,
+              (startIndex + limit) > filtered.length
+                  ? filtered.length
+                  : startIndex + limit);
+      if (append) {
+        productList.addAll(slice);
+      } else {
+        productList.value = slice;
       }
-
-      if (generation != _fetchGeneration) return; // stale response
-      if (productData != null) {
-        final filtered = <dynamic>[];
-        for (final item in productData) {
-          if (item is Map<String, dynamic>) {
-            filtered.add(item);
-          } else if (item is Map) {
-            filtered.add(Map<String, dynamic>.from(item));
-          } else {
-            developer.log("Skipping non-map item: $item",
-                name: "FetchProducts");
-          }
-        }
-        if (append) {
-          productList.addAll(filtered);
-        } else {
-          productList.value = filtered;
-          _cache[uri.toString()] = (
-            DateTime.now(),
-            List<dynamic>.from(filtered),
-            totalCount.value,
-          );
-        }
-        hasMore.value = filtered.length >= limit;
-      } else if (!append) {
-        productList.clear();
-        hasMore.value = false;
-      }
+      hasMore.value = startIndex + slice.length < filtered.length;
     } catch (e) {
       if (!append) Get.snackbar("Error", e.toString());
     } finally {
       isLoading(false);
       isLoadingMore(false);
     }
-  }
-
-  /// The plain products endpoint returns no total; ask shop-query for
-  /// just the count (limit=1) in the background.
-  Future<void> _fetchTotalCount({
-    required String? id,
-    required String? parentType,
-    required int generation,
-  }) async {
-    try {
-      final params = <String, String>{'limit': '1'};
-      final productParam = _productFilterParam(parentType);
-      if (productParam != null && id != null && id.trim().isNotEmpty) {
-        params[productParam] = id.trim();
-      }
-      final uri = Uri.parse(Configss.shopQueryProducts)
-          .replace(queryParameters: params);
-      final res = await http.get(uri);
-      if (res.statusCode == 200) {
-        final decoded = json.decode(res.body);
-        if (generation == _fetchGeneration &&
-            decoded is Map &&
-            decoded['totalCount'] is num) {
-          totalCount.value = (decoded['totalCount'] as num).toInt();
-          // Remember it in the cache so reopening shows it instantly.
-          for (final key in _cache.keys.toList()) {
-            final entry = _cache[key]!;
-            if (entry.$3 == 0) {
-              _cache[key] = (entry.$1, entry.$2, totalCount.value);
-            }
-          }
-        }
-      }
-    } catch (_) {}
   }
 
   Future<void> loadMore() async {
