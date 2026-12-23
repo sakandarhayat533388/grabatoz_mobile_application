@@ -266,6 +266,7 @@ class _ShopState extends State<Shop> {
       id: _activeProductId,
       parentType: _activeParentType,
       makeIds: _selectedMakeIds,
+      brandIds: _selectedBrandIds,
       modelIds: _selectedModelIds,
       seriesIds: _selectedSeriesIds,
       manufacturerIds: _selectedManufacturerIds,
@@ -544,7 +545,7 @@ class _ShopState extends State<Shop> {
       _filterDrawerVersion++;
     });
 
-    if (_hasSystemFilters || hadSystemFilters) {
+    if (_hasSystemFilters || hadSystemFilters || selectedBrandIds.isNotEmpty) {
       _fetchActiveProducts();
       log('System filter applied: makes=$selectedMakeIds, models=$selectedModelIds, series=$selectedSeriesIds, manufacturers=$selectedManufacturerIds, soldBy=$selectedSoldByIds');
       return;

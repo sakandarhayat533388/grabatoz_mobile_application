@@ -27,6 +27,59 @@ class SearchScController extends GetxController {
   List<String> _brands = [];
   List<String> get brands => _brands;
 
+  Future<void> _fetchAllPages(
+      Map<String, String> baseParams, int generation) async {
+    final params = Map<String, String>.from(baseParams);
+    // shop-query treats category=<parentId> as no match; parentCategory
+    // alone is the working filter.
+    if (params.containsKey('parentCategory')) params.remove('category');
+    params['limit'] = '120';
+    try {
+      Future<Map<String, dynamic>?> fetchPage(int page) async {
+        final uri = Uri.parse(Configss.shopQueryProducts).replace(
+            queryParameters: {...params, 'page': page.toString()});
+        final res = await http.get(uri).timeout(const Duration(seconds: 60));
+        if (res.statusCode != 200) return null;
+        final decoded = jsonDecode(res.body);
+        return decoded is Map<String, dynamic> ? decoded : null;
+      }
+
+      final first = await fetchPage(1);
+      if (generation != _fetchGeneration) return;
+      if (first == null) {
+        isrequesting.value = 0;
+        isFetchingMore = false;
+        return;
+      }
+      final total = (first['totalCount'] as num?)?.toInt() ?? 0;
+      totalProducts.value = total;
+      final all = <dynamic>[...(first['products'] as List? ?? [])];
+      final pages = (total / 120).ceil();
+      for (var start = 2; start <= pages; start += 4) {
+        final batch = await Future.wait([
+          for (var pg = start; pg < start + 4 && pg <= pages; pg++)
+            fetchPage(pg),
+        ]);
+        if (generation != _fetchGeneration) return;
+        for (final result in batch) {
+          if (result != null && result['products'] is List) {
+            all.addAll(result['products'] as List);
+          }
+        }
+      }
+      fetchedIds.clear();
+      searhProducts.assignAll(all);
+      isMoreDataAvailableForShop.value = false;
+    } catch (e) {
+      log('fetchAllPages error: $e');
+    } finally {
+      if (generation == _fetchGeneration) {
+        isrequesting.value = 0;
+        isFetchingMore = false;
+      }
+    }
+  }
+
   void setSearchQuery(String query) {
     searchQuery.value = query;
     update();
@@ -88,6 +141,14 @@ class SearchScController extends GetxController {
     if (secondName.isNotEmpty && secondValue.isNotEmpty) params[secondName] = secondValue;
     if (minPrice > 0) params['minPrice'] = minPrice.toStringAsFixed(0);
     if (maxPrice > 0) params['maxPrice'] = maxPrice.toStringAsFixed(0);
+    // All Products (limit >= 5000): load EVERY product in one go.
+    // A single huge request times out on the server, so fetch
+    // shop-query pages (120 each) in parallel batches and merge —
+    // the user sees one load with the complete list, no pagination.
+    if (limit.value >= 5000) {
+      await _fetchAllPages(params, generation);
+      return;
+    }
     params['limit'] = limit.value.toString();
     final uri = Uri.parse(apiUrl).replace(queryParameters: params);
     log("the url of search is data $uri");

@@ -27,6 +27,7 @@ class ShopController extends GetxController {
   String? _lastId;
   String? _lastParentType;
   List<String> _lastMakeIds = const [];
+  List<String> _lastBrandIds = const [];
   List<String> _lastModelIds = const [];
   List<String> _lastSeriesIds = const [];
   List<String> _lastManufacturerIds = const [];
@@ -38,6 +39,7 @@ class ShopController extends GetxController {
     required String? id,
     required String? parentType,
     List<String> makeIds = const [],
+    List<String> brandIds = const [],
     List<String> modelIds = const [],
     List<String> seriesIds = const [],
     List<String> manufacturerIds = const [],
@@ -50,6 +52,7 @@ class ShopController extends GetxController {
     _lastId = id;
     _lastParentType = parentType;
     _lastMakeIds = makeIds;
+    _lastBrandIds = brandIds;
     _lastModelIds = modelIds;
     _lastSeriesIds = seriesIds;
     _lastManufacturerIds = manufacturerIds;
@@ -72,6 +75,7 @@ class ShopController extends GetxController {
         id: id,
         parentType: parentType,
         makeIds: makeIds,
+        brandIds: brandIds,
         modelIds: modelIds,
         seriesIds: seriesIds,
         manufacturerIds: manufacturerIds,
@@ -215,6 +219,7 @@ class ShopController extends GetxController {
       id: _lastId,
       parentType: _lastParentType,
       makeIds: _lastMakeIds,
+      brandIds: _lastBrandIds,
       modelIds: _lastModelIds,
       seriesIds: _lastSeriesIds,
       manufacturerIds: _lastManufacturerIds,
@@ -229,6 +234,7 @@ class ShopController extends GetxController {
     required String? id,
     required String? parentType,
     required List<String> makeIds,
+    required List<String> brandIds,
     required List<String> modelIds,
     required List<String> seriesIds,
     required List<String> manufacturerIds,
@@ -238,12 +244,14 @@ class ShopController extends GetxController {
     required int limit,
   }) {
     final cleanMakeIds = makeIds.where((e) => e.trim().isNotEmpty).toList();
+    final cleanBrandIds = brandIds.where((e) => e.trim().isNotEmpty).toList();
     final cleanModelIds = modelIds.where((e) => e.trim().isNotEmpty).toList();
     final cleanSeriesIds = seriesIds.where((e) => e.trim().isNotEmpty).toList();
     final cleanManufacturerIds =
         manufacturerIds.where((e) => e.trim().isNotEmpty).toList();
     final cleanSoldByIds = soldByIds.where((e) => e.trim().isNotEmpty).toList();
-    final hasSystemFilters = cleanMakeIds.isNotEmpty ||
+    final hasSystemFilters = cleanBrandIds.isNotEmpty ||
+        cleanMakeIds.isNotEmpty ||
         cleanModelIds.isNotEmpty ||
         cleanSeriesIds.isNotEmpty ||
         cleanManufacturerIds.isNotEmpty ||
@@ -259,6 +267,9 @@ class ShopController extends GetxController {
         );
       }
 
+      for (final brandId in cleanBrandIds) {
+        addParam('brand', brandId);
+      }
       for (final makeId in cleanMakeIds) {
         addParam('make', makeId);
       }

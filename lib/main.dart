@@ -174,12 +174,6 @@ Future<void> main() async {
   // the cold-start link is opened by the splash screen after it
   // navigates home.
   unawaited(DeepLinkService.init());
-  // Prefetch the Shop first page in the background (fills the static
-  // cache) so tapping Shop feels instant like the website, whose
-  // shell and assets are already cached in the browser.
-  Future.delayed(const Duration(seconds: 3), () {
-    ShopController().fetchProducts(id: '2', parentType: '');
-  });
   // Theme refresh — fire-and-forget after runApp; never blocks startup.
   try {
     unawaited(Get.find<AppThemeController>().refresh());

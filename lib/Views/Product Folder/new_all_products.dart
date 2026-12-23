@@ -319,7 +319,7 @@ class _NewAllProductState extends State<NewAllProduct> {
       _searchScController.fetchedIds.clear();
 
       // CHANGE: fetch up to 2.5k for accurate total count (instead of 10k+)
-      _searchScController.limit.value = 2500; // no pagination on All Products (user order 2026-12-23)
+      _searchScController.limit.value = 5000; // no pagination on All Products (user order 2026-12-23); cap above live total 2739 so nothing is cut
       _searchScController.isrequesting.value = 1;
       _searchScController.isMoreDataAvailableForShop.value = true;
       _searchScController.setSearchQuery('');
@@ -374,7 +374,7 @@ class _NewAllProductState extends State<NewAllProduct> {
     }
 
     // Reset/prepare local state
-    _searchScController.limit.value = 2500; // no pagination on All Products (user order 2026-12-23) // CHANGE: fetch up to 2.5k for accuracy
+    _searchScController.limit.value = 5000; // no pagination on All Products (user order 2026-12-23); cap above live total 2739 so nothing is cut // CHANGE: fetch up to 2.5k for accuracy
     _searchScController.searhProducts.clear();
     _searchScController.fetchedIds.clear();
     _searchScController.hasFilterApplied.value = true;

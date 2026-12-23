@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:graba2z/Controllers/addtocart.dart';
 import 'package:graba2z/Controllers/brand_controller.dart';
 import 'package:graba2z/Controllers/homeSliderController.dart';
+import 'package:graba2z/Controllers/productcontroller.dart';
 import 'package:graba2z/Controllers/home_controller.dart';
 import 'package:graba2z/Controllers/language_controller.dart';
 import 'package:graba2z/Utils/appextensions.dart';
@@ -76,8 +77,13 @@ class _HomeScreenViewState extends State<HomeScreenView> {
   void initState() {
     super.initState();
     _sliderController.homeCategorySlider();
-    _homeController.fetchFeaturedProducts(
-        fetchLimit: homeScreenSectionFetchLimit);
+    _homeController
+        .fetchFeaturedProducts(fetchLimit: homeScreenSectionFetchLimit)
+        .then((_) {
+      // Home products/banners are in: preload Shop into the 5-minute
+      // cache so the Shop tab opens instantly.
+      ShopController().fetchProducts(id: '2', parentType: '');
+    });
     _brandController.fetchProductsForBrand(_hpSectionBrandId,
         brandNameForLog: 'HP Home Section',
         fetchLimit: homeScreenSectionFetchLimit);
