@@ -12,6 +12,7 @@ import 'package:graba2z/Utils/app_translations.dart';
 import 'package:graba2z/Api/Services/apiservices.dart';
 import 'package:graba2z/Controllers/addtocart.dart';
 import 'package:graba2z/Controllers/bannerProductController.dart';
+import 'package:graba2z/Controllers/productcontroller.dart';
 import 'package:graba2z/Controllers/deliveryController.dart';
 import 'package:graba2z/Controllers/favController.dart';
 import 'package:graba2z/Controllers/first_user_discount_controller.dart';
@@ -173,6 +174,12 @@ Future<void> main() async {
   // the cold-start link is opened by the splash screen after it
   // navigates home.
   unawaited(DeepLinkService.init());
+  // Prefetch the Shop first page in the background (fills the static
+  // cache) so tapping Shop feels instant like the website, whose
+  // shell and assets are already cached in the browser.
+  Future.delayed(const Duration(seconds: 3), () {
+    ShopController().fetchProducts(id: '2', parentType: '');
+  });
   // Theme refresh — fire-and-forget after runApp; never blocks startup.
   try {
     unawaited(Get.find<AppThemeController>().refresh());
