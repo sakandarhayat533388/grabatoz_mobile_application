@@ -69,6 +69,7 @@ class _HomeScreenViewState extends State<HomeScreenView> {
 
   final ScrollController _brandsScrollController = ScrollController();
   bool _brandsAutoLoopStarted = false;
+  bool _showChatBubble = true;
   double _brandStepExtent = 0.0; // one-slot step
   double _brandLoopSpan = 0.0; // full cycle width
   bool _brandsCentered = false; // center only once
@@ -543,20 +544,74 @@ class _HomeScreenViewState extends State<HomeScreenView> {
     return Scaffold(
       drawer: buildCategoryDrawer(),
       // Grab Assistant chat (same AI agent as the website).
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Colors.white,
-        tooltip: 'chat_title'.tr,
-        onPressed: () => Get.to(() => const GrabAssistantScreen()),
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: Image.network(
-            Configss.assistantLogoUrl,
-            errorBuilder: (context, error, stackTrace) => Icon(
-              Icons.chat_bubble_outline,
-              color: kPrimaryColor,
+      floatingActionButton: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_showChatBubble)
+            Container(
+              padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.12),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'chat_bubble_label'.tr,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF1C1C1C),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  InkWell(
+                    onTap: () => setState(() => _showChatBubble = false),
+                    child: const Icon(Icons.close,
+                        size: 18, color: Color(0xFF666666)),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: () => Get.to(() => const GrabAssistantScreen()),
+            child: Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+                border: Border.all(color: kPrimaryColor, width: 3),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.15),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(7),
+                child: Image.network(
+                  Configss.assistantLogoUrl,
+                  errorBuilder: (context, error, stackTrace) => Icon(
+                    Icons.chat_bubble_outline,
+                    color: kPrimaryColor,
+                  ),
+                ),
+              ),
             ),
           ),
-        ),
+        ],
       ),
       appBar: CustomAppBar(
           // Show Drawer Menu

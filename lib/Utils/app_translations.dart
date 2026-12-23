@@ -193,6 +193,7 @@ class AppTranslations extends Translations {
           'onboarding_arabic_note': 'Choosing Arabic switches the whole app to Arabic with a right-to-left layout.',
           'onboarding_start_shopping': 'Start Shopping',
           'chat_title': 'Grabatoz Assistant',
+      'chat_bubble_label': 'Chat now',
           'chat_input_hint': 'Type a message…',
           'chat_unavailable':
               'The assistant is not available right now. Please try again later, or chat with us on WhatsApp.',
@@ -1063,6 +1064,7 @@ class AppTranslations extends Translations {
           'onboarding_arabic_note': 'اختيار العربية يحوّل التطبيق بالكامل إلى العربية مع اتجاه من اليمين إلى اليسار.',
           'onboarding_start_shopping': 'ابدأ التسوق',
           'chat_title': 'مساعد GrabAtoZ',
+      'chat_bubble_label': 'تحدث الآن',
           'chat_input_hint': 'اكتب رسالة…',
           'chat_unavailable':
               'المساعد غير متاح حالياً. حاول مرة أخرى لاحقاً، أو تحدث معنا عبر واتساب.',
