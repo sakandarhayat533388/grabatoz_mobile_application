@@ -373,9 +373,7 @@ class _ShopCategoryFilterState extends State<ShopCategoryFilter> {
       final responses = await Future.wait([
         // Products already on screen are enough to build the options;
         // only hit the network when the category is not represented.
-        localProducts.isNotEmpty
-            ? Future.value(const <dynamic>[])
-            : _fetchProductsForSelectedCategory(),
+        _fetchProductsForSelectedCategory(),
         _fetchProductSystemOptionsById('series'),
         _fetchProductSystemOptionsById('manufacturer'),
         _fetchProductSystemOptionsById('sold-by'),
@@ -395,6 +393,10 @@ class _ShopCategoryFilterState extends State<ShopCategoryFilter> {
       final sourceProducts = fetchedScopedProducts.isNotEmpty
           ? fetchedScopedProducts
           : localProducts;
+      // Brands of the selected category, shown right away.
+      if (sourceProducts.isNotEmpty) {
+        _extractBrandsFromProducts(sourceProducts);
+      }
       final makeOptions = _extractOptionsFromProducts(sourceProducts, 'make',
           optionNamesById: makeNamesById);
       final modelOptions = _extractOptionsFromProducts(sourceProducts, 'model',
@@ -704,10 +706,11 @@ class _ShopCategoryFilterState extends State<ShopCategoryFilter> {
   }
 
   // Extract brands from current products and map to names
-  void _extractBrandsFromProducts() {
+  void _extractBrandsFromProducts([List<dynamic>? fromProducts]) {
     final Set<String> brandIdsInProducts = {};
+    final source = fromProducts ?? widget.products;
 
-    for (final product in widget.products) {
+    for (final product in source) {
       if (product is Map<String, dynamic>) {
         final brand = product['brand'];
         String? brandId;
@@ -746,7 +749,7 @@ class _ShopCategoryFilterState extends State<ShopCategoryFilter> {
       _availableBrands = brandsList;
     });
 
-    log('Found ${_availableBrands.length} brands in ${widget.products.length} products');
+    log('Found ${_availableBrands.length} brands in ${source.length} products');
   }
 
   @override
