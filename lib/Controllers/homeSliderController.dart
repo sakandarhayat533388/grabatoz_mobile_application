@@ -136,6 +136,7 @@ class HomeSliderController extends GetxController {
         name: item.name,
         slug: item.slug,
         image: item.image,
+        link: item.redirectUrl,
       );
       category.add(model);
       filterCategory.add(model);

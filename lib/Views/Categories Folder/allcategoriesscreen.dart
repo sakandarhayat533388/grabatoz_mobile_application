@@ -322,6 +322,47 @@ class _AllCategoriesScreenState extends State<AllCategoriesScreen> {
 
                         onTap: () {
 
+                          // Offer/custom tiles carry a link (same as
+                          // the home slider): route it like the slider.
+                          final link = category.link?.trim() ?? '';
+                          if (link.contains('/offers/')) {
+                            final offerSlug = link
+                                .split('/offers/')
+                                .last
+                                .split('?')
+                                .first
+                                .replaceAll('/', '');
+                            Get.to(() => offerDeals(
+                                  slug: offerSlug,
+                                  displayTitle: category.name ?? offerSlug,
+                                ));
+                            return;
+                          }
+                          final brandParam =
+                              Uri.tryParse(link)?.queryParameters['brand'];
+                          if (brandParam != null && brandParam.isNotEmpty) {
+                            Get.to(() => bannerProduct(
+                                  brandname: brandParam,
+                                  displayTitle: category.name ?? brandParam,
+                                ));
+                            return;
+                          }
+                          if (link.contains('/product-category/')) {
+                            final catSlug = link
+                                .split('?')
+                                .first
+                                .split('/product-category/')
+                                .last
+                                .split('/')
+                                .where((e) => e.isNotEmpty)
+                                .last;
+                            Get.to(() => bannerProduct(
+                                  brandname: catSlug,
+                                  displayTitle: category.name ?? catSlug,
+                                ));
+                            return;
+                          }
+
                           final targetId = (category.slug != null && category.slug!.isNotEmpty)
 
                               ? category.slug!

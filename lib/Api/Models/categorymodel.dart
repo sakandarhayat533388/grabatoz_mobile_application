@@ -100,6 +100,7 @@ class categoriesModel {
   String? slug;
   String? description;
   String? image;
+  String? link;
   bool? isActive;
   bool? isDeleted;
   String? createdBy;
@@ -114,6 +115,7 @@ class categoriesModel {
       this.slug,
       this.description,
       this.image,
+      this.link,
       this.isActive,
       this.isDeleted,
       this.createdBy,
@@ -128,6 +130,9 @@ class categoriesModel {
     slug = json['slug'];
     description = json['description'];
     image = json['image'];
+    link = json['link']?.toString() ??
+        json['redirectUrl']?.toString() ??
+        json['url']?.toString();
     isActive = json['isActive'];
     isDeleted = json['isDeleted'];
     createdBy = json['createdBy'];
