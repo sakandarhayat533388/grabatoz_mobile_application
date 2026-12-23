@@ -257,7 +257,11 @@ class ShopController extends GetxController {
         cleanManufacturerIds.isNotEmpty ||
         cleanSoldByIds.isNotEmpty;
 
-    if (hasSystemFilters) {
+    // Always shop-query: it returns totalCount with the list, so the
+    // count is correct for the applied filter the moment products
+    // show (the plain endpoint has no total and needed a second
+    // background request, leaving the previous count on screen).
+    if (true) {
       final baseUri = Uri.parse(Configss.shopQueryProducts);
       final params = <String>[];
 
