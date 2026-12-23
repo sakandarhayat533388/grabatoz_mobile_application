@@ -364,26 +364,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         size: 20, color: Color(0xFFBDBDBD));
     if (svg.trim().isNotEmpty) {
       try {
-        // Flags are 2:1; BoxFit.cover in a circle crops the sides and
-        // cuts off the UAE red band / Kuwait black trapezoid. Contain
-        // keeps the whole flag visible inside the circle.
+        // Rectangular flag (not a circle) so the whole flag shows
+        // properly: UAE red band, Kuwait trapezoid, Qatar serration.
         inner = SvgPicture.string(
           svg,
-          width: 38,
-          height: 38,
-          fit: BoxFit.contain,
+          width: 44,
+          height: 30,
+          fit: BoxFit.cover,
         );
       } catch (_) {}
     }
     return Container(
-      width: 38,
-      height: 38,
+      width: 44,
+      height: 30,
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
+        borderRadius: BorderRadius.circular(5),
         border: Border.all(color: const Color(0xFFEEEEEE)),
         color: Colors.white,
       ),
-      child: ClipOval(child: inner),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(5),
+        child: inner,
+      ),
     );
   }
 
