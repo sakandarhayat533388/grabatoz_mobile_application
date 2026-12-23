@@ -68,6 +68,8 @@ class bannerProductController extends GetxController {
       return node?.toString().toLowerCase() == search;
     }
 
+    final productName = p['name']?.toString().toLowerCase() ?? '';
+    if (productName.contains(search)) return true;
     return hit(p['brand']) ||
         hit(p['parentCategory']) ||
         hit(p['category']) ||

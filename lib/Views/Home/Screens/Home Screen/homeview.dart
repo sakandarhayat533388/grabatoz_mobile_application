@@ -327,6 +327,24 @@ class _HomeScreenViewState extends State<HomeScreenView>
       return;
     }
 
+    final searchTerm = uri?.queryParameters['search'];
+    if (searchTerm != null && searchTerm.isNotEmpty) {
+      Get.to(() => bannerProduct(
+            brandname: searchTerm,
+            displayTitle: fallbackTitle ?? searchTerm,
+          ));
+      return;
+    }
+
+    if (uri != null && (uri.path == '/shop' || uri.path.endsWith('/shop'))) {
+      Get.to(() => Shop(
+            id: '2',
+            parentType: '',
+            displayTitle: 'shop_all_products'.tr,
+          ));
+      return;
+    }
+
     if (link.contains("/product-category/")) {
       final cleanLink = link.split('?').first;
       final parts = cleanLink.split("/product-category/");
