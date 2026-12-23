@@ -1,4 +1,8 @@
+import 'dart:convert';
+
 import 'package:get/get.dart';
+import 'package:graba2z/Configs/config.dart';
+import 'package:http/http.dart' as http;
 import 'package:graba2z/Controllers/productcontroller.dart';
 
 /// Banner/brand/category products page.
@@ -27,9 +31,17 @@ class bannerProductController extends GetxController {
       final catalogue = await ShopController.catalogue();
       if (generation != _generation) return;
       final query = (name ?? '').trim().toLowerCase();
+      // Catalogue category fields are raw IDs, so a banner slug like
+      // 'accessories' must first resolve to its category/brand ID.
+      final resolvedId = query.isEmpty ? null : await _resolveId(query);
+      if (generation != _generation) return;
       _filtered = query.isEmpty
           ? List<dynamic>.from(catalogue)
-          : catalogue.where((p) => _matches(p, query)).toList();
+          : catalogue
+              .where((p) =>
+                  (resolvedId != null && _matchesId(p, resolvedId)) ||
+                  _matches(p, query))
+              .toList();
       totalCount.value = _filtered.length;
       _shown = _filtered.length < pageLimit ? _filtered.length : pageLimit;
       bannerProductList.value = _filtered.sublist(0, _shown);
@@ -49,6 +61,51 @@ class bannerProductController extends GetxController {
     bannerProductList.addAll(_filtered.sublist(_shown, next));
     _shown = next;
     hasMore.value = _shown < _filtered.length;
+  }
+
+  static List<dynamic>? _directoryCache;
+
+  Future<String?> _resolveId(String query) async {
+    try {
+      if (_directoryCache == null) {
+        final results = await Future.wait([
+          http.get(Uri.parse('${Configss.baseUrl}/api/brands')),
+          http.get(Uri.parse('${Configss.baseUrl}/api/categories')),
+        ]);
+        final all = <dynamic>[];
+        for (final res in results) {
+          if (res.statusCode == 200) {
+            final decoded = json.decode(res.body);
+            if (decoded is List) all.addAll(decoded);
+          }
+        }
+        _directoryCache = all;
+      }
+      for (final entry in _directoryCache!) {
+        if (entry is Map &&
+            (entry['slug']?.toString().toLowerCase() == query ||
+                entry['name']?.toString().toLowerCase() == query ||
+                entry['_id']?.toString().toLowerCase() == query)) {
+          return entry['_id']?.toString();
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  bool _matchesId(dynamic p, String id) {
+    if (p is! Map) return false;
+    String fieldId(dynamic v) =>
+        v is Map ? (v['_id']?.toString() ?? '') : (v?.toString() ?? '');
+    return [
+      p['brand'],
+      p['parentCategory'],
+      p['category'],
+      p['subCategory'],
+      p['subCategory2'],
+      p['subCategory3'],
+      p['subCategory4'],
+    ].any((v) => fieldId(v) == id);
   }
 
   bool _matches(dynamic p, String search) {
