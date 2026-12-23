@@ -26,6 +26,7 @@ class Shop extends StatefulWidget {
   final String? parentType;
   final String? displayTitle;
   final String? slug;
+  final String? parentCategoryId;
 
   const Shop({
     Key? key,
@@ -33,6 +34,7 @@ class Shop extends StatefulWidget {
     required this.parentType,
     this.displayTitle,
     this.slug,
+    this.parentCategoryId,
   }) : super(key: key);
 
   @override
@@ -272,7 +274,7 @@ class _ShopState extends State<Shop> {
       manufacturerIds: _selectedManufacturerIds,
       soldByIds: _selectedSoldByIds,
       sortBy: _sortApiValue(),
-      fallbackParentId: _filterCategoryId,
+      fallbackParentId: _filterCategoryId ?? widget.parentCategoryId,
     );
   }
 

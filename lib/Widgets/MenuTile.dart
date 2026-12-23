@@ -12,6 +12,7 @@ class CategoryTile extends StatefulWidget {
   final List<Child> children;
   final String id;
   final int level;
+  final String? rootParentId;
 
   const CategoryTile({
     Key? key,
@@ -21,6 +22,7 @@ class CategoryTile extends StatefulWidget {
     required this.children,
     required this.id,
     this.level = 0,
+    this.rootParentId,
   }) : super(key: key);
 
   @override
@@ -65,6 +67,7 @@ class _CategoryTileState extends State<CategoryTile> {
             id: widget.id,
             parentType: parentType,
             displayTitle: _displayTitle,
+            parentCategoryId: widget.rootParentId ?? widget.id,
           ));
         },
       );
@@ -135,6 +138,7 @@ class _CategoryTileState extends State<CategoryTile> {
                 id: child.id,
                 children: child.children,
                 level: widget.level + 1,
+                rootParentId: widget.rootParentId ?? widget.id,
               );
             }).toList(),
           ),
