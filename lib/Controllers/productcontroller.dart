@@ -20,7 +20,7 @@ class ShopController extends GetxController {
   static const int pageLimit = 60;
 
   // Short-lived in-memory cache so revisiting a shop page is instant.
-  static final Map<String, (DateTime, List<dynamic>)> _cache = {};
+  static final Map<String, (DateTime, List<dynamic>, int)> _cache = {};
   static const Duration _cacheTtl = Duration(minutes: 5);
 
   // Last query, kept so loadMore() can fetch the next page.
@@ -84,6 +84,11 @@ class ShopController extends GetxController {
         if (cached != null &&
             DateTime.now().difference(cached.$1) < _cacheTtl) {
           productList.value = List<dynamic>.from(cached.$2);
+          totalCount.value = cached.$3;
+          if (cached.$3 == 0) {
+            _fetchTotalCount(
+                id: id, parentType: parentType, generation: generation);
+          }
           hasMore.value = cached.$2.length >= limit;
           return;
         }
@@ -131,6 +136,7 @@ class ShopController extends GetxController {
         }
       }
 
+      if (generation != _fetchGeneration) return; // stale response
       if (productData != null) {
         final filtered = <dynamic>[];
         for (final item in productData) {
@@ -147,8 +153,11 @@ class ShopController extends GetxController {
           productList.addAll(filtered);
         } else {
           productList.value = filtered;
-          _cache[uri.toString()] =
-              (DateTime.now(), List<dynamic>.from(filtered));
+          _cache[uri.toString()] = (
+            DateTime.now(),
+            List<dynamic>.from(filtered),
+            totalCount.value,
+          );
         }
         hasMore.value = filtered.length >= limit;
       } else if (!append) {

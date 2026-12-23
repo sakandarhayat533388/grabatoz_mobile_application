@@ -36,6 +36,7 @@ class HomeController extends GetxController {
   // --- End New State ---
 
   final RxList<dynamic> featuredProducts = <dynamic>[].obs;
+  final RxInt featuredTotal = 0.obs;
   final RxBool isLoadingFeaturedProducts = true.obs;
 
   // Store current active pagination parameters
@@ -330,6 +331,11 @@ class HomeController extends GetxController {
         final responseData = jsonDecode(response.body);
         if (responseData['success'] == true && responseData['data'] is List) {
           List<dynamic> fetchedData = responseData['data'];
+          final pagination = responseData['pagination'];
+          featuredTotal.value =
+              (pagination is Map && pagination['totalProducts'] is num)
+                  ? (pagination['totalProducts'] as num).toInt()
+                  : fetchedData.length;
           
           // --- De-duplication logic START ---
           final uniqueProducts = <dynamic>[];

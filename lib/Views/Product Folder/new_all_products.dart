@@ -859,12 +859,9 @@ class _NewAllProductState extends State<NewAllProduct> {
                         const SizedBox(width: 10),
                         Text(
                           'product_products_found'.trParams({
-                            'count': (applied.length >=
-                                        _searchScController
-                                            .searhProducts.length &&
-                                    _searchScController.totalProducts.value >
-                                        applied.length)
-                                ? _searchScController.totalProducts.value
+                            'count': (_homeController.featuredTotal.value >
+                                    applied.length)
+                                ? _homeController.featuredTotal.value
                                     .toString()
                                 : applied.length.toString()
                           }),

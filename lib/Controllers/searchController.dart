@@ -99,6 +99,10 @@ class SearchScController extends GetxController {
 
 
     // print("🔍 API Response Body: ${response.body}");
+    if (generation != _fetchGeneration) {
+      isrequesting.value = 0;
+      return; // stale response from a previous search/filter
+    }
     if (response.statusCode == 200) {
       // print("the url of search is : ${uri}");
       final jsonResponse = jsonDecode(response.body);
