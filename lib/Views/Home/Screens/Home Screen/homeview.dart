@@ -46,7 +46,20 @@ class HomeScreenView extends StatefulWidget {
 
 enum RedirectType { brand, category, none }
 
-class _HomeScreenViewState extends State<HomeScreenView> {
+class _HomeScreenViewState extends State<HomeScreenView>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _chatBounceController =
+      AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  )..repeat(reverse: true);
+  late final Animation<double> _chatBounce = Tween<double>(
+    begin: 0,
+    end: -8,
+  ).animate(CurvedAnimation(
+    parent: _chatBounceController,
+    curve: Curves.easeInOut,
+  ));
   final HomeController _homeController = Get.put(HomeController());
   final BrandController _brandController = Get.put(BrandController());
   final DynamicSectionController _dynamicSectionController =
@@ -141,6 +154,7 @@ class _HomeScreenViewState extends State<HomeScreenView> {
   void dispose() {
     _scrollController.dispose();
     _brandsScrollController.dispose();
+    _chatBounceController.dispose();
     super.dispose();
   }
 
@@ -544,7 +558,13 @@ class _HomeScreenViewState extends State<HomeScreenView> {
     return Scaffold(
       drawer: buildCategoryDrawer(),
       // Grab Assistant chat (same AI agent as the website).
-      floatingActionButton: Row(
+      floatingActionButton: AnimatedBuilder(
+        animation: _chatBounce,
+        builder: (context, child) => Transform.translate(
+          offset: Offset(0, _chatBounce.value),
+          child: child,
+        ),
+        child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (_showChatBubble)
@@ -612,6 +632,7 @@ class _HomeScreenViewState extends State<HomeScreenView> {
             ),
           ),
         ],
+        ),
       ),
       appBar: CustomAppBar(
           // Show Drawer Menu
