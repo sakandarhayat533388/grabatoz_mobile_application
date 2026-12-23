@@ -55,9 +55,9 @@ class SearchScController extends GetxController {
       totalProducts.value = total;
       final all = <dynamic>[...(first['products'] as List? ?? [])];
       final pages = (total / 120).ceil();
-      for (var start = 2; start <= pages; start += 4) {
+      for (var start = 2; start <= pages; start += 24) {
         final batch = await Future.wait([
-          for (var pg = start; pg < start + 4 && pg <= pages; pg++)
+          for (var pg = start; pg < start + 24 && pg <= pages; pg++)
             fetchPage(pg),
         ]);
         if (generation != _fetchGeneration) return;
