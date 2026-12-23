@@ -379,6 +379,8 @@ class _ShopCategoryFilterState extends State<ShopCategoryFilter> {
         _fetchProductSystemOptionsById('series'),
         _fetchProductSystemOptionsById('manufacturer'),
         _fetchProductSystemOptionsById('sold-by'),
+        _fetchProductSystemOptionsById('make'),
+        _fetchProductSystemOptionsById('model'),
       ]);
       if (!mounted || requestId != _systemOptionRequestId) return;
 
@@ -386,13 +388,17 @@ class _ShopCategoryFilterState extends State<ShopCategoryFilter> {
       final seriesNamesById = responses[1] as Map<String, String>;
       final manufacturerNamesById = responses[2] as Map<String, String>;
       final soldByNamesById = responses[3] as Map<String, String>;
+      final makeNamesById = responses[4] as Map<String, String>;
+      final modelNamesById = responses[5] as Map<String, String>;
       final fetchedScopedProducts =
           _filterProductsForSelectedCategory(fetchedProducts);
       final sourceProducts = fetchedScopedProducts.isNotEmpty
           ? fetchedScopedProducts
           : localProducts;
-      final makeOptions = _extractOptionsFromProducts(sourceProducts, 'make');
-      final modelOptions = _extractOptionsFromProducts(sourceProducts, 'model');
+      final makeOptions = _extractOptionsFromProducts(sourceProducts, 'make',
+          optionNamesById: makeNamesById);
+      final modelOptions = _extractOptionsFromProducts(sourceProducts, 'model',
+          optionNamesById: modelNamesById);
       final seriesOptions = _extractOptionsFromProducts(
         sourceProducts,
         'series',
@@ -629,7 +635,9 @@ class _ShopCategoryFilterState extends State<ShopCategoryFilter> {
           ? mappedName
           : _optionLikeName(value, product['${fieldName}Name']);
 
-      if (id.isNotEmpty && name.isNotEmpty && seenIds.add(id)) {
+      // Never show a raw database id as an option label.
+      final looksLikeId = RegExp(r'^[0-9a-fA-F]{24}$').hasMatch(name);
+      if (id.isNotEmpty && name.isNotEmpty && !looksLikeId && seenIds.add(id)) {
         options.add(ProductSystemOption(id: id, name: name));
       }
     }
