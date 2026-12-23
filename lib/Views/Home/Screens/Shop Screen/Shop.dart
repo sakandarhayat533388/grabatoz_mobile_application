@@ -272,6 +272,7 @@ class _ShopState extends State<Shop> {
       manufacturerIds: _selectedManufacturerIds,
       soldByIds: _selectedSoldByIds,
       sortBy: _sortApiValue(),
+      fallbackParentId: _filterCategoryId,
     );
   }
 

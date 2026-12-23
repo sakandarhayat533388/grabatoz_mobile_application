@@ -45,6 +45,7 @@ class ShopController extends GetxController {
     List<String> manufacturerIds = const [],
     List<String> soldByIds = const [],
     String sortBy = 'newest',
+    String? fallbackParentId,
     int page = 1,
     int limit = pageLimit,
     bool append = false,
@@ -116,29 +117,48 @@ class ShopController extends GetxController {
         }
       }
 
-      // Fallback if primary query returned 0 products
+      // Deep subcategory (level 2+): the server has no filter for it
+      // and category=<deepId> returns 0. Fetch the parent category's
+      // pages and keep products whose any subcategory field matches.
       if (!append &&
           (productData == null || productData.isEmpty) &&
           id != null &&
           id.trim().isNotEmpty &&
-          makeIds.isEmpty &&
-          modelIds.isEmpty &&
-          seriesIds.isEmpty) {
-        final lower = (parentType ?? '').toLowerCase().trim();
-        final fallbackParam = (lower == 'subcategory') ? 'subCategory' : 'category';
-        final fallbackUri = Uri.parse(Configss.product).replace(
-            queryParameters: {
-              fallbackParam: id.trim(),
-              'page': '1',
-              'limit': '$limit',
-            });
-        developer.log("Fallback fetching products: $fallbackUri", name: "FetchProducts");
-        final fallbackRes = await http.get(fallbackUri);
-        if (fallbackRes.statusCode == 200) {
-          final decoded = json.decode(fallbackRes.body);
-          final fallbackData = _extractProductList(decoded);
-          if (fallbackData != null && fallbackData.isNotEmpty) {
-            productData = fallbackData;
+          (parentType ?? '').toLowerCase().trim() == 'subcategory' &&
+          fallbackParentId != null &&
+          fallbackParentId.trim().isNotEmpty &&
+          fallbackParentId.trim() != id.trim()) {
+        final matched = <dynamic>[];
+        for (var pageNo = 1; pageNo <= 12; pageNo++) {
+          final uri = Uri.parse(Configss.shopQueryProducts).replace(
+              queryParameters: {
+                'parentCategory': fallbackParentId.trim(),
+                'page': pageNo.toString(),
+                'limit': '120',
+              });
+          final res = await http.get(uri);
+          if (res.statusCode != 200) break;
+          final decoded = json.decode(res.body);
+          final items = _extractProductList(decoded) ?? [];
+          if (items.isEmpty) break;
+          for (final item in items) {
+            if (item is Map &&
+                [
+                  item['category'],
+                  item['subCategory'],
+                  item['subCategory2'],
+                  item['subCategory3'],
+                  item['subCategory4'],
+                ].any((v) => v?.toString() == id.trim())) {
+              matched.add(item);
+            }
+          }
+          if (items.length < 120) break;
+        }
+        if (matched.isNotEmpty) {
+          productData = matched;
+          if (generation == _fetchGeneration) {
+            totalCount.value = matched.length;
           }
         }
       }
@@ -312,7 +332,9 @@ class ShopController extends GetxController {
 
   String? _productFilterParam(String? parentType) {
     final lower = (parentType ?? '').toLowerCase().trim();
-    if (lower == 'subcategory') return 'subcategory';
+    // Server filters subcategories via category=<subId>;
+    // subcategory= is silently ignored and returns everything.
+    if (lower == 'subcategory') return 'category';
     if (lower == 'parentcategory' || lower == 'category') return 'parentCategory';
     if (lower == 'brand') return 'brand';
     return 'parentCategory';
