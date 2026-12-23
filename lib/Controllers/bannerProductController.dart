@@ -142,8 +142,19 @@ class bannerProductController extends GetxController {
       return node?.toString().toLowerCase() == search;
     }
 
-    final productName = p['name']?.toString().toLowerCase() ?? '';
-    if (productName.contains(search)) return true;
+    // Hero banner slugs are subcategories (usb-hub, phone-holders…)
+    // whose IDs aren't in the fast directory; match the words
+    // against the product name instead.
+    final productName = (p['name']?.toString().toLowerCase() ?? '')
+        .replaceAll(RegExp(r'[^a-z0-9]+'), ' ');
+    final words = search
+        .replaceAll(RegExp(r'[^a-z0-9]+'), ' ')
+        .split(' ')
+        .where((w) => w.length > 2)
+        .toList();
+    if (words.isNotEmpty && words.every((w) => productName.contains(w))) {
+      return true;
+    }
     return hit(p['brand']) ||
         hit(p['parentCategory']) ||
         hit(p['category']) ||
