@@ -62,7 +62,10 @@ class ShopController extends GetxController {
         isLoadingMore(true);
       } else {
         isLoading(true);
-        totalCount.value = 0; // never show the previous query's total
+        // Keep the previous total until the new one arrives: the body
+        // shows a spinner while loading, and the generation guard
+        // stops a stale response overwriting it. Resetting here made
+        // the count fall back to the loaded page size (60).
       }
 
       final uri = _buildProductsUri(
@@ -194,6 +197,13 @@ class ShopController extends GetxController {
             decoded is Map &&
             decoded['totalCount'] is num) {
           totalCount.value = (decoded['totalCount'] as num).toInt();
+          // Remember it in the cache so reopening shows it instantly.
+          for (final key in _cache.keys.toList()) {
+            final entry = _cache[key]!;
+            if (entry.$3 == 0) {
+              _cache[key] = (entry.$1, entry.$2, totalCount.value);
+            }
+          }
         }
       }
     } catch (_) {}

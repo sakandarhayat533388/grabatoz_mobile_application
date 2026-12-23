@@ -777,7 +777,7 @@ class _ShopState extends State<Shop> {
                             Text(
                               'shop_products_found'.trParams({
                                 'count':
-                                    '${(filteredProducts.length >= controller.productList.length && controller.totalCount.value > filteredProducts.length) ? controller.totalCount.value : filteredProducts.length}'
+                                    '${(controller.totalCount.value > filteredProducts.length) ? controller.totalCount.value : filteredProducts.length}'
                               }),
                               style: const TextStyle(
                                   fontSize: 14, fontWeight: FontWeight.w700),

@@ -1032,9 +1032,8 @@ class _NewAllProductState extends State<NewAllProduct> {
                               SizedBox(width: 10,),
                               Text(
                                 'product_products_found'.trParams({
-                                  'count': (filteredProducts.length >=
-                                              _searchScController
-                                                  .searhProducts.length &&
+                                  'count': (_selectedBrandIds.isEmpty &&
+                                          _selectedCategoryIds.isEmpty &&
                                           _searchScController
                                                   .totalProducts.value >
                                               filteredProducts.length)

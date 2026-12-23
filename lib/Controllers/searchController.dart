@@ -60,7 +60,9 @@ class SearchScController extends GetxController {
     // New search/filter: drop the previous query's total so the count
     // label never shows a stale number while this request loads.
     final generation = ++_fetchGeneration;
-    if (searhProducts.isEmpty) totalProducts.value = 0;
+    // Keep the previous total until the new response arrives (the
+    // generation guard stops stale overwrites); resetting made the
+    // count fall back to the loaded page size on first open.
     // ✅ Debugging print statements
     isrequesting.value = 1;
     isFetchingMore = true;
