@@ -360,6 +360,12 @@ class _ShopCategoryFilterState extends State<ShopCategoryFilter> {
         });
       }
       log('Using cached make/model options for selected category');
+      // Brands too: reopening the drawer after Apply must still show
+      // this category's brands (from the loaded catalogue).
+      final catalogue = await ShopController.catalogue();
+      if (!mounted || requestId != _systemOptionRequestId) return;
+      _extractBrandsFromProducts(
+          _filterProductsForSelectedCategory(catalogue));
       return;
     }
 
