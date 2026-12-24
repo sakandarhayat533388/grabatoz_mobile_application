@@ -284,6 +284,14 @@ class _HomeScreenViewState extends State<HomeScreenView>
 
   Future<void> _navigateInternalLink(
       String link, String? fallbackTitle) async {
+    // No link set by admin (or admin-panel link): banner does nothing,
+    // never send the customer to the admin side.
+    final trimmed = link.trim();
+    if (trimmed.isEmpty ||
+        trimmed == '/' ||
+        trimmed.contains('/admin')) {
+      return;
+    }
     // Product links open inside the app, not on the website (same as chat).
     if (await openProductLinkInApp(link)) return;
     final uri = Uri.tryParse(link);
