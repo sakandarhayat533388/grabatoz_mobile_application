@@ -6,6 +6,7 @@ import 'package:graba2z/Utils/image_helper.dart';
 import '../Utils/packages.dart';
 import 'package:http/http.dart' as http;
 
+import '../Views/Home/Screens/Shop Screen/Shop.dart';
 import '../Views/Home/Screens/banner redirect/bannerredirect.dart';
 import '../Views/Home/Screens/Deals Screen/dealsview.dart';
 import 'package:graba2z/Utils/product_link_opener.dart';
@@ -84,7 +85,8 @@ class ImageCarouselSliderState extends State<ImageCarouselSlider> {
     }
     if (link.isNotEmpty) return link;
     if (buttonLink.isNotEmpty) return buttonLink;
-    return '/shop';
+    // Admin ne koi link nahi lagaya: banner clickable nahi.
+    return '';
   }
 
   String extractLastWord(String link) {
@@ -138,11 +140,23 @@ class ImageCarouselSliderState extends State<ImageCarouselSlider> {
             return GestureDetector(
               onTap: () async {
                 final link = (banner['redirect_url'] ?? "").toString().trim();
-                if (link.isEmpty) return;
+                // No link set by admin (or admin-panel link): banner does
+                // nothing, never send the customer to the admin side.
+                if (link.isEmpty || link == '/' || link.contains('/admin')) {
+                  return;
+                }
                 debugPrint("Banner link: $link");
                 if (await openProductLinkInApp(link)) return;
                 if (!mounted) return;
                 final uri = Uri.tryParse(link);
+                final categoryParam = uri?.queryParameters['category'];
+                if (categoryParam != null && categoryParam.isNotEmpty) {
+                  Get.to(() => bannerProduct(
+                        brandname: categoryParam,
+                        displayTitle: categoryParam,
+                      ));
+                  return;
+                }
                 final brand = uri?.queryParameters['brand'];
                 if (brand != null && brand.isNotEmpty) {
                   Get.to(() => bannerProduct(
@@ -196,6 +210,15 @@ class ImageCarouselSliderState extends State<ImageCarouselSlider> {
                         ));
                     return;
                   }
+                }
+                if (uri != null &&
+                    (uri.path == '/shop' || uri.path.endsWith('/shop'))) {
+                  Get.to(() => Shop(
+                        id: '2',
+                        parentType: '',
+                        displayTitle: 'shop_all_products'.tr,
+                      ));
+                  return;
                 }
                 if (uri != null &&
                     (uri.scheme == 'http' || uri.scheme == 'https')) {

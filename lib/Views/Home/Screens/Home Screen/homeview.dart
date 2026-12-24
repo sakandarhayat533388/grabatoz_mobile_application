@@ -254,11 +254,17 @@ class _HomeScreenViewState extends State<HomeScreenView>
       final link = item.redirectUrl!.trim();
       final uri = Uri.tryParse(link);
 
+      if (link.contains('/admin')) {
+        // Admin-panel link: customer ko admin side par kabhi nahi bhejna.
+        return;
+      }
       if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
         if (link.contains('/product-category/') ||
             link.contains('/product/') ||
             link.contains('/offers/') ||
-            link.contains('?brand=')) {
+            link.contains('?brand=') ||
+            link.contains('?category=') ||
+            link.contains('?search=')) {
           _navigateInternalLink(link, item.name);
         } else {
           launchUrl(uri, mode: LaunchMode.externalApplication);
