@@ -1064,7 +1064,7 @@ class _SettingsState extends State<Settings> {
                                         MaterialPageRoute(
                                             builder: (context) => bannerProduct(
                                                   brandname:
-                                                      "Print",
+                                                      "Printers & Copier",
                                                   displayTitle:
                                                       "Printers & Copier",
                                                 )));

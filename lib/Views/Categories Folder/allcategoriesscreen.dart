@@ -363,13 +363,15 @@ class _AllCategoriesScreenState extends State<AllCategoriesScreen> {
                             return;
                           }
 
-                          final targetId = (category.slug != null && category.slug!.isNotEmpty)
+                          // ID first: catalogue category fields are
+                          // IDs, subcategory slugs don't match them.
+                          final targetId = (category.sId != null && category.sId!.isNotEmpty)
 
-                              ? category.slug!
+                              ? category.sId!
 
-                              : (category.sId != null && category.sId!.isNotEmpty)
+                              : (category.slug != null && category.slug!.isNotEmpty)
 
-                                  ? category.sId!
+                                  ? category.slug!
 
                                   : generateSlug(category.name ?? '');
 

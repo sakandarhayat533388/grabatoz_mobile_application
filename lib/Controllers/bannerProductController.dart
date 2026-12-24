@@ -35,13 +35,21 @@ class bannerProductController extends GetxController {
       // 'accessories' must first resolve to its category/brand ID.
       final resolvedId = query.isEmpty ? null : await _resolveId(query);
       if (generation != _generation) return;
-      _filtered = query.isEmpty
-          ? List<dynamic>.from(catalogue)
-          : catalogue
-              .where((p) =>
-                  (resolvedId != null && _matchesId(p, resolvedId)) ||
-                  _matches(p, query))
-              .toList();
+      if (query.isEmpty) {
+        // No target (e.g. unrecognised banner link): show nothing,
+        // never the whole catalogue under a blank title.
+        _filtered = const [];
+      } else {
+        final byId = resolvedId == null
+            ? const <dynamic>[]
+            : catalogue.where((p) => _matchesId(p, resolvedId)).toList();
+        // Exact category/brand ID match stands alone so the count is
+        // exact; name matching is only the fallback for subcategory
+        // slugs whose IDs are not in the fast directory.
+        _filtered = byId.isNotEmpty
+            ? byId
+            : catalogue.where((p) => _matches(p, query)).toList();
+      }
       // Out of stock always last, like Shop.
       int stockRank(dynamic e) {
         final st = e is Map
@@ -151,10 +159,24 @@ class bannerProductController extends GetxController {
         .replaceAll(RegExp(r'[^a-z0-9]+'), ' ')
         .split(' ')
         .where((w) => w.length > 2)
-        // chargers -> charger, holders -> holder
-        .map((w) => w.endsWith('s') && w.length > 3
-            ? w.substring(0, w.length - 1)
-            : w)
+        // chargers -> charger, switches -> switch,
+        // accessories -> accessory
+        .map((w) {
+          if (w.length > 4 && w.endsWith('ies')) {
+            return '${w.substring(0, w.length - 3)}y';
+          }
+          if (w.length > 4 &&
+              (w.endsWith('ches') ||
+                  w.endsWith('shes') ||
+                  w.endsWith('sses') ||
+                  w.endsWith('xes'))) {
+            return w.substring(0, w.length - 2);
+          }
+          if (w.length > 3 && w.endsWith('s')) {
+            return w.substring(0, w.length - 1);
+          }
+          return w;
+        })
         .toList();
     if (words.isNotEmpty && words.every((w) => productName.contains(w))) {
       return true;

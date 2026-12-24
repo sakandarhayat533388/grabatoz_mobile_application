@@ -288,6 +288,14 @@ class _HomeScreenViewState extends State<HomeScreenView>
     if (await openProductLinkInApp(link)) return;
     final uri = Uri.tryParse(link);
     final brand = uri?.queryParameters['brand'];
+    final categoryParam = uri?.queryParameters['category'];
+    if (categoryParam != null && categoryParam.isNotEmpty) {
+      Get.to(() => bannerProduct(
+            brandname: categoryParam,
+            displayTitle: fallbackTitle ?? categoryParam,
+          ));
+      return;
+    }
 
     if (brand != null && brand.isNotEmpty) {
       Get.to(() => bannerProduct(
@@ -1023,17 +1031,7 @@ class _HomeScreenViewState extends State<HomeScreenView>
                           children: [
                             Expanded(
                               child: GestureDetector(
-                                onTap: () {
-                                  Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (context) => bannerProduct(
-                                                brandname:
-                                                    extractLastWord(firstLink),
-                                                displayTitle:
-                                                    extractLastWord(firstLink),
-                                              )));
-                                },
+                                onTap: () => _navigateInternalLink(firstLink, null),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(8.0),
                                   child: Image.network(
@@ -1054,17 +1052,7 @@ class _HomeScreenViewState extends State<HomeScreenView>
                             const SizedBox(width: 8.0),
                             Expanded(
                               child: GestureDetector(
-                                onTap: () {
-                                  Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (context) => bannerProduct(
-                                                brandname:
-                                                    extractLastWord(secondLink),
-                                                displayTitle:
-                                                    extractLastWord(secondLink),
-                                              )));
-                                },
+                                onTap: () => _navigateInternalLink(secondLink, null),
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(8.0),
                                   child: Image.network(
@@ -1159,17 +1147,7 @@ class _HomeScreenViewState extends State<HomeScreenView>
                         final redirectLink = banner["redirect_url"];
 
                         return GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) => bannerProduct(
-                                          brandname:
-                                              extractLastWord(redirectLink),
-                                          displayTitle:
-                                              extractLastWord(redirectLink),
-                                        )));
-                          },
+                          onTap: () => _navigateInternalLink(redirectLink, null),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(8.0),
                             child: Image.network(
@@ -1259,17 +1237,7 @@ class _HomeScreenViewState extends State<HomeScreenView>
                         final redirectLink = banner["redirect_url"];
 
                         return GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) => bannerProduct(
-                                          brandname:
-                                              extractLastWord(redirectLink),
-                                          displayTitle:
-                                              extractLastWord(redirectLink),
-                                        )));
-                          },
+                          onTap: () => _navigateInternalLink(redirectLink, null),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(8.0),
                             child: Image.network(
@@ -1355,17 +1323,7 @@ class _HomeScreenViewState extends State<HomeScreenView>
                         final redirectLink = banner["redirect_url"];
 
                         return GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) => bannerProduct(
-                                          brandname:
-                                              extractLastWord(redirectLink),
-                                          displayTitle:
-                                              extractLastWord(redirectLink),
-                                        )));
-                          },
+                          onTap: () => _navigateInternalLink(redirectLink, null),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(8.0),
                             child: Image.network(
@@ -1499,17 +1457,7 @@ class _HomeScreenViewState extends State<HomeScreenView>
                         final redirectLink = banner["redirect_url"];
 
                         return GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) => bannerProduct(
-                                          brandname:
-                                              extractLastWord(redirectLink),
-                                          displayTitle:
-                                              extractLastWord(redirectLink),
-                                        )));
-                          },
+                          onTap: () => _navigateInternalLink(redirectLink, null),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(8.0),
                             child: Image.network(
@@ -1595,17 +1543,7 @@ class _HomeScreenViewState extends State<HomeScreenView>
                         final redirectLink = banner["redirect_url"];
 
                         return GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) => bannerProduct(
-                                          brandname:
-                                              extractLastWord(redirectLink),
-                                          displayTitle:
-                                              extractLastWord(redirectLink),
-                                        )));
-                          },
+                          onTap: () => _navigateInternalLink(redirectLink, null),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(8.0),
                             child: Image.network(
