@@ -2428,42 +2428,9 @@ String _optionLabel(dynamic option, List<String> preferredKeys) {
 
   final String phoneNumber = '+971505033860';
 
-  String? _productSlug;
-
-  /// Public website link for this product, e.g.
-  /// https://www.grabatoz.ae/product/<slug> — used in WhatsApp/share text.
-  /// The detail widget does not carry the slug, so it is fetched once from
-  /// the product API and cached. Falls back to the website home page;
-  /// never returns the backend (api.grabatoz.ae) link.
-  Future<String> _productWebLink() async {
-    if (_productSlug == null || _productSlug!.isEmpty) {
-      try {
-        final response = await http
-            .get(Uri.parse(
-                '${Configss.baseUrl}/api/mobile/products/${widget.productId}'))
-            .timeout(const Duration(seconds: 10));
-        if (response.statusCode == 200) {
-          final decoded = json.decode(response.body);
-          final product = decoded is Map && decoded['data'] is Map
-              ? decoded['data']
-              : decoded;
-          if (product is Map) {
-            _productSlug = product['slug']?.toString();
-          }
-        }
-      } catch (e) {
-        log('Could not fetch product slug: $e');
-      }
-    }
-    final slug = _productSlug;
-    if (slug == null || slug.isEmpty) return Configss.websiteUrl;
-    return '${Configss.websiteUrl}/product/${Uri.encodeComponent(slug)}';
-  }
-
   Future<void> _launchWhatsApp() async {
-    final link = await _productWebLink();
     final message = Uri.encodeComponent(
-        "I'm interested in this product: ${widget.name}.\nHere is the link: $link");
+        "I'm interested in this product: ${widget.name}.\nHere is the link: ${Configss.baseUrl}");
     final Uri whatsappUrl =
         Uri.parse("https://wa.me/$phoneNumber?text=$message");
     try {
@@ -2493,9 +2460,9 @@ String _optionLabel(dynamic option, List<String> preferredKeys) {
     }
   }
 
-  Future<void> _shareProduct() async {
+  void _shareProduct() {
     final productName = widget.name;
-    final productLink = await _productWebLink();
+    final productLink = "${Configss.baseUrl}/product/${widget.productId}";
     final shareText = "Check out this product: $productName\n$productLink";
     Share.share(shareText);
   }
@@ -3453,11 +3420,38 @@ String _optionLabel(dynamic option, List<String> preferredKeys) {
                                 15.0.heightbox,
                                 GestureDetector(
                                   onTap: _shareProduct,
-                                  child: Image.asset(
-                                    "assets/icons/share.png",
-                                    width: 30,
-                                    height: 30,
-                                    color: kmediumblackColor,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 12, vertical: 7),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(20),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black
+                                              .withValues(alpha: 0.12),
+                                          blurRadius: 8,
+                                          offset: const Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(Icons.share,
+                                            size: 18,
+                                            color: kmediumblackColor),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          'product_share'.tr,
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                            color: kmediumblackColor,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ],

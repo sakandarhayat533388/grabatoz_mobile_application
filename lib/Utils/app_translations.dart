@@ -194,6 +194,7 @@ class AppTranslations extends Translations {
           'onboarding_start_shopping': 'Start Shopping',
           'chat_title': 'Grabatoz Assistant',
       'chat_bubble_label': 'Chat now',
+      'product_share': 'Share',
           'chat_input_hint': 'Type a message…',
           'chat_unavailable':
               'The assistant is not available right now. Please try again later, or chat with us on WhatsApp.',
@@ -1065,6 +1066,7 @@ class AppTranslations extends Translations {
           'onboarding_start_shopping': 'ابدأ التسوق',
           'chat_title': 'مساعد GrabAtoZ',
       'chat_bubble_label': 'تحدث الآن',
+      'product_share': 'مشاركة',
           'chat_input_hint': 'اكتب رسالة…',
           'chat_unavailable':
               'المساعد غير متاح حالياً. حاول مرة أخرى لاحقاً، أو تحدث معنا عبر واتساب.',
