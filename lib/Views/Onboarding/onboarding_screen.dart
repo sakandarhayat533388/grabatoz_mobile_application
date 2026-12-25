@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:graba2z/Api/Models/country_model.dart';
 import 'package:graba2z/Controllers/country_controller.dart';
 import 'package:graba2z/Controllers/language_controller.dart';
+import 'package:graba2z/Services/location_country_service.dart';
 import 'package:graba2z/Utils/appcolors.dart';
 import 'package:graba2z/Utils/imageconstants.dart';
 import 'package:graba2z/Views/Home/home.dart';
@@ -31,6 +32,7 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
+  final LocationCountryService _locationCountry = LocationCountryService();
   int _page = 0;
 
   CountryController get _countryCtrl => Get.find<CountryController>();
@@ -100,7 +102,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    // First gesture on the country chooser asks location once
+    // (backend guide: never prompt on cold launch).
+    return Listener(
+      onPointerDown: (_) {
+        if (_page == 0) _locationCountry.detectOnce();
+      },
+      child: Scaffold(
       backgroundColor: Colors.white,
       body: Stack(
         children: [
@@ -202,6 +210,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -309,7 +318,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ? country.nameAr
         : country.name;
     return GestureDetector(
-      onTap: () => _countryCtrl.selectCountry(country),
+      onTap: () {
+        _locationCountry.manualChoiceMade();
+        _countryCtrl.selectCountry(country);
+      },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         decoration: BoxDecoration(

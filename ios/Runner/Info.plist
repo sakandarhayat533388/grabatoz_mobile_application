@@ -51,5 +51,7 @@
     <string>This app needs access to the photo library.</string>
     <key>LSSupportsOpeningDocumentsInPlace</key>
     <true/>
-  </dict>
+  	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>We use your location once to detect your country and show the correct store and currency.</string>
+</dict>
 </plist>
