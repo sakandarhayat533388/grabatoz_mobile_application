@@ -2460,11 +2460,25 @@ String _optionLabel(dynamic option, List<String> preferredKeys) {
     }
   }
 
-  void _shareProduct() {
-    final productName = widget.name;
-    final productLink = "${Configss.baseUrl}/product/${widget.productId}";
-    final shareText = "Check out this product: $productName\n$productLink";
-    Share.share(shareText);
+  Future<void> _shareProduct() async {
+    // Share the website slug link, never the api. domain.
+    var productLink = Configss.websiteUrl;
+    try {
+      final res = await http
+          .get(Uri.parse(
+              '${Configss.baseUrl}/api/mobile/products/${widget.productId}'))
+          .timeout(const Duration(seconds: 10));
+      if (res.statusCode == 200) {
+        final decoded = json.decode(res.body);
+        final data = decoded is Map ? (decoded['data'] ?? decoded) : null;
+        final slug = data is Map ? data['slug']?.toString() : null;
+        if (slug != null && slug.isNotEmpty) {
+          productLink =
+              '${Configss.websiteUrl}/product/${Uri.encodeComponent(slug)}';
+        }
+      }
+    } catch (_) {}
+    Share.share("Check out this product: ${widget.name}\n$productLink");
   }
 
   String _imageFromOption(dynamic option) {

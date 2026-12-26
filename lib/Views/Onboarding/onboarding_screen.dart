@@ -72,6 +72,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(kOnboardingDoneKey, true);
     } catch (_) {}
+    // Location permission only AFTER onboarding finishes, never
+    // before/during the onboarding screens.
+    _locationCountry.detectOnce();
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
@@ -102,13 +105,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // First gesture on the country chooser asks location once
-    // (backend guide: never prompt on cold launch).
-    return Listener(
-      onPointerDown: (_) {
-        if (_page == 0) _locationCountry.detectOnce();
-      },
-      child: Scaffold(
+    return Scaffold(
       backgroundColor: Colors.white,
       body: Stack(
         children: [
@@ -210,7 +207,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
           ),
         ],
-      ),
       ),
     );
   }
