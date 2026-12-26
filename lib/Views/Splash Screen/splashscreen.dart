@@ -6,6 +6,7 @@ import 'package:graba2z/Controllers/home_controller.dart';
 import 'package:graba2z/Utils/packages.dart';
 import 'package:graba2z/Views/Home/home.dart';
 import 'package:graba2z/Views/Onboarding/onboarding_screen.dart';
+import 'package:graba2z/Services/location_country_service.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -55,6 +56,11 @@ class SplashScreenState extends State<SplashScreen> {
       final prefs = await SharedPreferences.getInstance();
       onboardingDone = prefs.getBool(kOnboardingDoneKey) ?? false;
     } catch (_) {}
+    if (!onboardingDone) {
+      // Location popup BEFORE onboarding, so the detected country
+      // is already selected when the country screen opens.
+      await LocationCountryService().detectOnce();
+    }
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(

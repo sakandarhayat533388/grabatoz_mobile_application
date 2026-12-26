@@ -72,9 +72,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(kOnboardingDoneKey, true);
     } catch (_) {}
-    // Location permission only AFTER onboarding finishes, never
-    // before/during the onboarding screens.
-    _locationCountry.detectOnce();
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
